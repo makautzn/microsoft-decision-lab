@@ -1,0 +1,9 @@
+.impeccable
+dist
+node_modules
+coverage
+playwright-report
+test-results
+recordings
+datasets/*.jsonl
+package-lock.json

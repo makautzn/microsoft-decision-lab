@@ -1,0 +1,18 @@
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/
+*.log
+.DS_Store
+
+# Local tool cache; it holds absolute paths from this computer
+.impeccable/hook.cache.json
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+
+# Recordings made against your own deployment stay local; shipped samples live in recordings/samples
+recordings/user/

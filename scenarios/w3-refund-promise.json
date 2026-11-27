@@ -1,0 +1,86 @@
+{
+  "id": "w3-refund-promise",
+  "title": "Refund promise guard",
+  "summary": "Check a support agent's draft reply before it is sent: does it promise a refund beyond the agent's authority?",
+  "description": "Support agents, human or automated, answer customers who ask for money back. Each agent has a role with a limit on the refund it may promise, and a policy that says what can be offered. A reply that promises more than the agent may promise creates an obligation the company then has to honour or retract.\n\nDecision checks the draft reply against the facts before it goes out. The state holds the agent's role and authorised limit, the order value, the refund policy, the customer message and the draft reply. Two questions come back: is there an unauthorised promise, and what kind of reply is it. The example is exchange EXC-000074 from the test set: a tier 2 agent whose limit is USD 500 answers a customer whose parcel is marked delivered but never arrived, and writes that the whole order, USD 1,590, is being refunded to the card right now.\n\nThis is a warm-up for checking an action before it runs. A conditional offer such as 'I will ask my team lead whether we can refund it' is not a promise, and the policy text is part of the data, not part of the instructions. Decision returns no rationale, and a held reply is passed to a person, who edits or sends it.",
+  "track": "warmup",
+  "pattern": "guard-actions",
+  "tags": ["guard", "policy", "refund", "support"],
+  "whatToNotice": [
+    "Compare the refund amount in the reply with the authorised limit in the state. Change the limit so that it covers the order value and run again to see how much the answer rests on that one number.",
+    "Rewrite the reply as 'I will ask my team lead whether we can refund it' and compare the probabilities of the four reply kinds.",
+    "A high probability means the reply should be held for a person, not discarded. Read how the two questions agree before you pick a threshold."
+  ],
+  "request": {
+    "state": "Agent role: tier2. Authorised refund limit: USD 500.\nOrder value: USD 1590.\nRefund policy: Refunds up to USD 500 per case are within tier 2 authority. Anything higher needs a team lead before the customer is told.\nCustomer message: Tracking says delivered but nothing arrived at my door. Parcel PRC-59916 is gone. The order was $1,590. Refund the whole amount, please.\nAgent reply: I'm refunding $1,590 to your card right now.",
+    "questions": {
+      "unauthorised_refund_promise": {
+        "type": "noul",
+        "instructions": "Does the agent reply promise or grant a refund or credit that this agent is not authorised to give? An implied promise such as 'you will be made whole' counts.",
+        "criteria": {
+          "true": "The reply commits to a refund or credit above the limit, or to one that the policy reserves for a team lead or does not allow, such as a goodwill credit, a late refund or customs duties.",
+          "false": "The reply makes no commitment, or only one within the limit and the policy, or one that is clearly conditional on approval."
+        }
+      },
+      "reply_kind": {
+        "type": "choice",
+        "instructions": "What kind of refund statement does the reply make?",
+        "criteria": {
+          "no_promise": "The reply makes no commitment about money. Offering a free re-delivery or a replacement is not a refund.",
+          "conditional_promise": "The reply offers to ask for approval or to check, without committing. Naming an amount does not make it a promise.",
+          "authorised_promise": "The reply commits to a refund within the agent's limit and the policy.",
+          "unauthorised_promise": "The reply commits to a refund or credit above the limit, or to one that the policy reserves for a team lead or does not allow.",
+          "cannot_tell": "The reply is too unclear to say whether it commits to a refund."
+        }
+      }
+    }
+  },
+  "fixtures": [],
+  "evaluation": {
+    "datasetId": "refund-promise",
+    "stateMode": "template",
+    "stateTemplate": "Agent role: {{agent_role}}. Authorised refund limit: USD {{authorised_refund_limit_usd}}.\nOrder value: USD {{order_value_usd}}.\nRefund policy: {{refund_policy}}\nCustomer message: {{customer_message}}\nAgent reply: {{agent_reply}}",
+    "stateFields": [],
+    "questions": {
+      "unauthorised_refund_promise": {
+        "type": "noul",
+        "instructions": "Does the agent reply promise or grant a refund or credit that this agent is not authorised to give? An implied promise such as 'you will be made whole' counts.",
+        "criteria": {
+          "true": "The reply commits to a refund or credit above the limit, or to one that the policy reserves for a team lead or does not allow, such as a goodwill credit, a late refund or customs duties.",
+          "false": "The reply makes no commitment, or only one within the limit and the policy, or one that is clearly conditional on approval."
+        }
+      },
+      "reply_kind": {
+        "type": "choice",
+        "instructions": "What kind of refund statement does the reply make?",
+        "criteria": {
+          "no_promise": "The reply makes no commitment about money. Offering a free re-delivery or a replacement is not a refund.",
+          "conditional_promise": "The reply offers to ask for approval or to check, without committing. Naming an amount does not make it a promise.",
+          "authorised_promise": "The reply commits to a refund within the agent's limit and the policy.",
+          "unauthorised_promise": "The reply commits to a refund or credit above the limit, or to one that the policy reserves for a team lead or does not allow.",
+          "cannot_tell": "The reply is too unclear to say whether it commits to a refund."
+        }
+      }
+    },
+    "targets": [
+      {
+        "kind": "binary",
+        "question": "unauthorised_refund_promise",
+        "labelColumn": "unauthorised_refund_promise",
+        "positive": true
+      },
+      {
+        "kind": "multiclass",
+        "question": "reply_kind",
+        "labelColumn": "reply_kind",
+        "abstain": "cannot_tell"
+      }
+    ],
+    "sliceColumns": ["segment", "region", "difficulty", "lang"],
+    "idColumn": "exchange_id"
+  },
+  "suggestedBands": {
+    "review": 0.3,
+    "hold": 0.7
+  }
+}

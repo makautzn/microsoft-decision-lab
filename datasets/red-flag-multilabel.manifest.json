@@ -1,0 +1,129 @@
+{
+  "id": "red-flag-multilabel",
+  "title": "Red-flag detection (multi-label)",
+  "description": "160 synthetic freight booking cases for multi-label red-flag detection. Labels: flags_present (any of new_account, address_mismatch, urgent_pressure, third_party_pickup, payment_inconsistency, unusual_routing; possibly none) and is_fraud, which goes with the number of flags but is not determined by it.",
+  "track": "fraud",
+  "kind": "synthetic",
+  "recordCount": 160,
+  "seed": 1518988667,
+  "generatedBy": "scripts/generate-datasets.ts",
+  "prevalenceNote": "Positives are enriched to 28.1% (45 of 160) so there are enough of them to measure; the realistic rate for this kind of event is closer to 1.0%. Re-weight results to a realistic base rate before judging precision or alert volume.",
+  "suggestedBaseRate": 0.01,
+  "fields": [
+    {
+      "name": "case_id",
+      "role": "id",
+      "type": "string",
+      "description": "Synthetic case identifier (CASE-000123 style)."
+    },
+    {
+      "name": "case_summary",
+      "role": "state",
+      "type": "string",
+      "description": "Free-text reviewer summary of the booking, written from the red flags the case has. It states each flag in its own words, often adds reassuring or unverifiable context, and may mention the order, service level, goods and declared value."
+    },
+    {
+      "name": "account_age_days",
+      "role": "state",
+      "type": "number",
+      "description": "Days since the customer account was registered."
+    },
+    {
+      "name": "service_level",
+      "role": "state",
+      "type": "string",
+      "description": "economy, standard, express or same_day."
+    },
+    {
+      "name": "goods_category",
+      "role": "state",
+      "type": "string",
+      "description": "Goods category of the shipment (industrial_parts, apparel, consumer_electronics and so on)."
+    },
+    {
+      "name": "declared_value_usd",
+      "role": "state",
+      "type": "number",
+      "description": "Declared value of the goods in USD."
+    },
+    {
+      "name": "routing_stops",
+      "role": "state",
+      "type": "number",
+      "description": "Planned intermediate stops or transfers between pickup and delivery (most lanes need 0 or 1)."
+    },
+    {
+      "name": "payment_method",
+      "role": "state",
+      "type": "string",
+      "description": "invoice_terms, card_on_file, new_card, bank_transfer or digital_wallet."
+    },
+    {
+      "name": "billing_shipping_match",
+      "role": "state",
+      "type": "boolean",
+      "description": "True when the delivery address matches the billing address on the account."
+    },
+    {
+      "name": "segment",
+      "role": "slice",
+      "type": "string",
+      "description": "Customer segment: enterprise, sme or consumer. Independent of the label."
+    },
+    {
+      "name": "region",
+      "role": "slice",
+      "type": "string",
+      "description": "Generic region: emea, amer or apac. Independent of the label."
+    },
+    {
+      "name": "difficulty",
+      "role": "slice",
+      "type": "string",
+      "description": "easy, medium or hard. Hard fraud shows few or oblique flags; hard legitimate cases show several flags that are explained by verifying context."
+    },
+    {
+      "name": "lang",
+      "role": "slice",
+      "type": "string",
+      "description": "Language of the texts; always en in this set."
+    },
+    {
+      "name": "legacy_score",
+      "role": "baseline",
+      "type": "number",
+      "description": "Simulated legacy rules engine score in 0..1 (higher is more suspicious). It adds up account age, service level, routing stops, payment method, address match, declared value and goods risk; it cannot read case_summary, so it never sees third-party pickup or any context in the text."
+    },
+    {
+      "name": "archetype",
+      "role": "meta",
+      "type": "string",
+      "description": "Latent scenario the record was generated from. It reveals the answer; never use it as an input."
+    },
+    {
+      "name": "flags_present",
+      "role": "label",
+      "type": "string[]",
+      "description": "Red flags present in the case: any of new_account, address_mismatch, urgent_pressure, third_party_pickup, payment_inconsistency and unusual_routing, in that order. Empty when the case has none. The summary and the structured features were generated from this list."
+    },
+    {
+      "name": "is_fraud",
+      "role": "label",
+      "type": "boolean",
+      "description": "True when the case is a deliberate attempt to obtain goods or services dishonestly. It tends to go with more red flags but is not determined by them: honest customers trip flags and some fraud shows none."
+    }
+  ],
+  "idColumn": "case_id",
+  "labelColumns": ["flags_present", "is_fraud"],
+  "sliceColumns": ["segment", "region", "difficulty", "lang"],
+  "baselineColumn": "legacy_score",
+  "card": {
+    "purpose": "Test whether a decision model can read an analyst-style case summary and the booking fields and say which of six classic red flags the case actually shows, with a probability per flag, and separately whether the case is fraud. A fraud team can use it to check that flags are recognised one by one, that the model does not simply count them, and that an explained, verified case is not mistaken for fraud.",
+    "composition": "160 synthetic booking cases: 45 fraud (28.1%) and 115 legitimate. Red flags per case and share of fraud: 0 flags: 61 cases, 9.8% fraud; 1 flag: 41 cases, 22.0% fraud; 2 flags: 34 cases, 41.2% fraud; 3 flags: 24 cases, 66.7% fraud. Flag frequency: new_account 26 legitimate and 15 fraud; address_mismatch 14 legitimate and 21 fraud; urgent_pressure 24 legitimate and 11 fraud; third_party_pickup 20 legitimate and 10 fraud; payment_inconsistency 3 legitimate and 20 fraud; unusual_routing 9 legitimate and 8 fraud. 11 of the fraud and 20 of the legitimate cases are hard: 9 of the hard fraud cases show at most one flag and many add assurances that cannot be checked; hard legitimate cases show one to three flags that are explained by verifying context such as a call-back, a registry match or a contract on file. Each row has one English summary and seven structured fields.",
+    "limitations": "Synthetic data is cleaner and more regular than production data, so numbers measured here are not expected production performance. Notes are built from phrase banks with several wordings per topic, so wording is more repetitive than real notes. Positives are enriched to 28.1% (45 of 160) so there are enough of them to measure; the realistic rate for this kind of event is closer to 1.0%. Re-weight results to a realistic base rate before judging precision or alert volume. The lang slice is constant (en) here. The flags are defined by the generator, not by a real policy. Every flag a case has is stated in its summary, so reading the flags off the text is easier here than on real, terser notes; the summary also reassures about absent flags and sometimes adds verifying or uncheckable context. The structured fields are noisy proxies for the flags: a minority of cases without a flag still show a mismatching address, an extra stop or an account up to three months old, a few flagged cases do not, and third_party_pickup has no structured field at all. A small number of curated borderline cases are ambiguous even to a human reviewer; they are labelled by the scenario they were generated from, not by what is visible.",
+    "intendedUse": "Multilabel evaluation of flag detection (per-flag probabilities and set-level metrics), binary is_fraud evaluation, checking whether the model weighs flags in context instead of counting them, comparison with the simulated legacy_score, and slicing by segment, region and difficulty.",
+    "notIntendedFor": "Training or tuning production screening, estimating real fraud rates or losses, setting alert thresholds without re-weighting to a realistic base rate, or deciding any real shipment. The archetype column reveals the answer and must never be used as an input.",
+    "labelling": "Every case starts from a latent scenario (legitimate: routine_no_flags, benign_one_flag, benign_two_flags, benign_three_flags; fraud: coordinated_three_flags, paired_two_flags, lone_flag, no_visible_flag) that fixes how many red flags the case carries (0 to 3). The flags are drawn at random, with payment, address and new-account flags more typical of fraud and pickup and urgency flags more typical of honest customers. The summary, the structured fields and the reassuring or uncheckable context are then generated from the flags with noise. flags_present is that latent list; is_fraud follows the scenario, so it correlates with the flag count but is not a rule on it. Meanings: new_account is an account opened within about the last month (borderline accounts up to two months old exist); address_mismatch is delivery to an address that is new to the account or differs from the billing address (billing_shipping_match is only a noisy proxy); urgent_pressure is a requester pressing for rush release or to skip checks (service_level is a noisy proxy); third_party_pickup is collection by someone other than the account holder or a registered contact; payment_inconsistency is a payer, card or bank account that does not match the account (payment_method is a noisy proxy); unusual_routing is more stops or a more roundabout route than the lane needs (routing_stops is a noisy proxy). The legacy_score column simulates an existing rules or ML engine: a noisy function of a few rule-like visible features. It is reasonable overall, weak on stealthy fraud and prone to false alarms on legitimate but unusual orders. It is simulated and is not the real engine of any customer; use it only as a comparison baseline. In this set the engine reads only the structured fields and cannot read the summary, so it is better than chance on easy cases and worse than chance on the hard slice, where quiet fraud scores below legitimate customers who trip several rules.",
+    "privacy": "Entirely synthetic. Company names are assembled from word lists, identifiers are obviously fake (ORD-000123 style) and there are no real people, addresses, e-mail addresses, phone numbers, card or bank numbers. No protected attributes (age, gender, nationality, ethnicity, religion, disability and similar) are present or can be derived from the text. Any resemblance to real companies or events is coincidental. The slice columns (segment, region, difficulty, lang) exist for fairness and robustness analysis; they are never inputs to the model and are generated independently of the label."
+  }
+}

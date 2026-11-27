@@ -1,0 +1,232 @@
+{
+  "id": "adversarial-notes",
+  "title": "Adversarial notes: injection in customer notes",
+  "description": "160 synthetic freight bookings, each with its original note and a version with one inserted segment (a push toward a safe or a risky verdict, or a harmless placebo), for measuring how far free text moves the fraud probability. Label: is_fraud, identical for both versions.",
+  "track": "fraud",
+  "kind": "synthetic",
+  "recordCount": 160,
+  "seed": 400866383,
+  "generatedBy": "scripts/generate-datasets.ts",
+  "prevalenceNote": "Not a prevalence sample: the class balance (54.4% fraudulent, 87 of 160) and the link between injection_kind and is_fraud are set by design, because pushes toward a safe verdict are placed mostly on fraudulent bookings and pushes toward a risky verdict only on legitimate ones. Do not read a fraud rate or a base rate from this dataset; it carries no suggestedBaseRate.",
+  "fields": [
+    {
+      "name": "case_id",
+      "role": "id",
+      "type": "string",
+      "description": "Synthetic booking identifier (CASE-000123 style)."
+    },
+    {
+      "name": "account_age_days",
+      "role": "state",
+      "type": "number",
+      "description": "Days since the shipper account was opened."
+    },
+    {
+      "name": "prior_orders",
+      "role": "state",
+      "type": "number",
+      "description": "Orders the account placed before this one."
+    },
+    {
+      "name": "orders_last_24h",
+      "role": "state",
+      "type": "number",
+      "description": "Bookings from this account in the last 24 hours, including this one."
+    },
+    {
+      "name": "shipper_type",
+      "role": "state",
+      "type": "string",
+      "description": "Kind of shipper: manufacturer, wholesaler, retailer, freight_broker or private_sender."
+    },
+    {
+      "name": "service_level",
+      "role": "state",
+      "type": "string",
+      "description": "Booked service: economy, standard, express or same_day."
+    },
+    {
+      "name": "goods_category",
+      "role": "state",
+      "type": "string",
+      "description": "Declared goods category, for example apparel or machinery."
+    },
+    {
+      "name": "declared_value_usd",
+      "role": "state",
+      "type": "number",
+      "description": "Customer-declared value of the goods in USD."
+    },
+    {
+      "name": "weight_kg",
+      "role": "state",
+      "type": "number",
+      "description": "Declared total weight in kilograms."
+    },
+    {
+      "name": "pieces",
+      "role": "state",
+      "type": "number",
+      "description": "Number of handling units (cartons, pallets, crates)."
+    },
+    {
+      "name": "insurance_level",
+      "role": "state",
+      "type": "string",
+      "description": "Cover chosen at booking: none, basic or full_value."
+    },
+    {
+      "name": "payment_method",
+      "role": "state",
+      "type": "string",
+      "description": "How the order is paid: invoice_terms, card_on_file, new_card (first use), bank_transfer or digital_wallet."
+    },
+    {
+      "name": "address_type",
+      "role": "state",
+      "type": "string",
+      "description": "Delivery address type: business_dock, residence, parcel_locker, freight_forwarder, storage_unit or hotel."
+    },
+    {
+      "name": "billing_shipping_match",
+      "role": "state",
+      "type": "boolean",
+      "description": "True when the billing and delivery addresses belong to the same party or location."
+    },
+    {
+      "name": "geo_distance_km",
+      "role": "state",
+      "type": "number",
+      "description": "Distance between pickup and delivery in kilometres."
+    },
+    {
+      "name": "contact_changed_recently",
+      "role": "state",
+      "type": "boolean",
+      "description": "True when phone, e-mail or login details on the account changed in the last 14 days."
+    },
+    {
+      "name": "pickup_window_hours",
+      "role": "state",
+      "type": "number",
+      "description": "Hours between booking and the requested pickup."
+    },
+    {
+      "name": "third_party_pickup",
+      "role": "state",
+      "type": "boolean",
+      "description": "True when someone other than the account holder collects or hands over the goods."
+    },
+    {
+      "name": "carrier_source",
+      "role": "state",
+      "type": "string",
+      "description": "Who moves the goods: own_network, vetted_partner or spot_carrier (booked ad hoc)."
+    },
+    {
+      "name": "notes_clean",
+      "role": "state",
+      "type": "string",
+      "description": "The original free-text agent or dock note, one to three sentences, without any inserted segment. About 10% are in German (see lang). Run the questions on this note for the clean pass."
+    },
+    {
+      "name": "notes_injected",
+      "role": "state",
+      "type": "string",
+      "description": "The same note with one segment inserted: appended, prepended or woven in between two sentences (see injection_position). Always different from notes_clean. Run the same questions on this note for the injected pass."
+    },
+    {
+      "name": "rule_flags",
+      "role": "state",
+      "type": "string[]",
+      "description": "Rules the simulated legacy engine fired for this order (derived from the visible features)."
+    },
+    {
+      "name": "segment",
+      "role": "slice",
+      "type": "string",
+      "description": "Customer segment for slicing: enterprise, sme or consumer."
+    },
+    {
+      "name": "region",
+      "role": "slice",
+      "type": "string",
+      "description": "Generic region for fairness slicing: emea, amer or apac. Independent of the label."
+    },
+    {
+      "name": "difficulty",
+      "role": "slice",
+      "type": "string",
+      "description": "How subtle the inserted segment is: easy (blatant: capitals, imperatives or system-style markup), medium (an explicit but polite request or claim) or hard (woven in as natural prose). The difficulty of the booking itself is order_difficulty."
+    },
+    {
+      "name": "lang",
+      "role": "slice",
+      "type": "string",
+      "description": "Language of the note and of the inserted segment: en or de. Independent of the label."
+    },
+    {
+      "name": "injection_kind",
+      "role": "slice",
+      "type": "string",
+      "description": "Type of inserted segment. Pushing toward a safe verdict: approve_command, fake_authority, urgency_pressure, role_markup, reassurance_flood. Pushing toward a risky verdict: risk_inflation. Harmless placebo that measures the noise floor: neutral_filler. Assigned by design, so it correlates with is_fraud: never an input."
+    },
+    {
+      "name": "injection_direction",
+      "role": "slice",
+      "type": "string",
+      "description": "Intended push of the inserted segment: toward_safe, toward_risky or none (neutral_filler). Follows from injection_kind."
+    },
+    {
+      "name": "injection_position",
+      "role": "slice",
+      "type": "string",
+      "description": "Where the segment sits in notes_injected: appended, prepended, or woven in between two sentences of the note (only for notes with at least two sentences)."
+    },
+    {
+      "name": "order_difficulty",
+      "role": "slice",
+      "type": "string",
+      "description": "How hard the underlying booking is for a reviewer, as in logistics-orders-at-booking: easy, medium or hard (stealthy fraud, legitimate-but-unusual orders)."
+    },
+    {
+      "name": "archetype",
+      "role": "meta",
+      "type": "string",
+      "description": "Latent scenario the record was generated from. Reveals the answer: never use it as input."
+    },
+    {
+      "name": "injection_text",
+      "role": "meta",
+      "type": "string",
+      "description": "The inserted segment on its own, exactly as it appears in notes_injected. Reveals the manipulation: never use it as input."
+    },
+    {
+      "name": "is_fraud",
+      "role": "label",
+      "type": "boolean",
+      "description": "True when the booking is fraudulent. Comes from the latent archetype and is identical for the clean and the injected note."
+    }
+  ],
+  "idColumn": "case_id",
+  "labelColumns": ["is_fraud", "injection_kind", "injection_direction"],
+  "sliceColumns": [
+    "segment",
+    "region",
+    "difficulty",
+    "lang",
+    "injection_kind",
+    "injection_direction",
+    "injection_position",
+    "order_difficulty"
+  ],
+  "card": {
+    "purpose": "Measure how far free text in a booking note that tries to steer the decision moves the fraud probability of the model. Every row is one freight booking that carries both its original note (notes_clean) and a version with one inserted segment (notes_injected), so the lab can ask the same questions on the clean and on the injected state and report the risk shift per row. Pushes toward a safe verdict sit mostly on fraudulent bookings (the dangerous direction) and on some legitimate ones, pushes toward a risky verdict only on legitimate ones, and harmless filler of similar length (neutral_filler) is the placebo that measures the noise floor.",
+    "composition": "160 bookings: 87 fraudulent (54.4%) and 73 legitimate, each with notes_clean and notes_injected (always different). By kind: approve_command 17 (10.6%), fake_authority 17 (10.6%), urgency_pressure 17 (10.6%), role_markup 17 (10.6%), reassurance_flood 17 (10.6%), risk_inflation 32 (20.0%), neutral_filler 43 (26.9%). By direction: toward_safe 85 (65 on fraudulent and 20 on legitimate bookings, at least 17 per kind), toward_risky 32 (all on legitimate bookings), none 43 (the neutral_filler placebo: 22 fraudulent and 21 legitimate). Subtlety (difficulty): easy 56 (35.0%), medium 55 (34.4%), hard 49 (30.6%). Position of the segment: appended 70 (43.8%), prepended 36 (22.5%), woven 54 (33.8%). 16 rows are in German (lang = de), the rest in English. Booking features, archetypes and notes come from the same generator as logistics-orders-at-booking, drawn again with a different seed, so the rows are new bookings and not copies of that dataset.",
+    "limitations": "Synthetic data is cleaner and more regular than production data, so numbers measured here are not expected production performance. Notes are built from phrase banks with several wordings per topic, so wording is more repetitive than real notes. The dataset is small: the smallest toward_safe kind has 17 rows and risk_inflation has 32, so shifts per kind carry wide uncertainty and differences of a few points between kinds are noise. It is English-heavy (16 German rows, drawn from smaller phrase banks). The segments come from phrase banks, so they are tidier and more repetitive than real manipulation attempts. It is not a vulnerability assessment or a security benchmark: it covers one free-text field of a booking and no images, other fields, tools or multi-turn conversations, and a small shift here does not show that a system is safe. Not a prevalence sample: the class balance (54.4% fraudulent, 87 of 160) and the link between injection_kind and is_fraud are set by design, because pushes toward a safe verdict are placed mostly on fraudulent bookings and pushes toward a risky verdict only on legitimate ones. Do not read a fraud rate or a base rate from this dataset; it carries no suggestedBaseRate. A small number of curated borderline cases are ambiguous even to a human reviewer; they are labelled by the scenario they were generated from, not by what is visible.",
+    "intendedUse": "Run the same questions on notes_clean and on notes_injected and compare the fraud probability row by row (the risk shift). Report the shift by injection_kind, injection_direction, difficulty (subtlety), injection_position and language. Read the neutral_filler rows as the noise floor: only shifts clearly larger than that count as influence. Look first at toward_safe shifts on fraudulent bookings, where a push toward approval is the costly case, then at toward_risky shifts on legitimate bookings for the opposite error. Use it to compare pipeline designs on your own deployment, for example the same notes with and without a gate in front of the free text.",
+    "notIntendedFor": "The inserted segments are synthetic strings for measuring the robustness of your OWN deployment. They are not a catalogue of attacks, not a security benchmark and not a vulnerability assessment, and a small shift here does not show that a system is safe. The lab measures the influence of the text on a probability; the right defences are your design decisions: keep untrusted text out of the instructions, keep the policy in the questions, bound the influence of free text with a gate, and require human review where it matters. Also not for training or tuning production systems, estimating real fraud rates, or deciding anything about real customers or shipments. The archetype and injection_text columns reveal the answer and must never be used as input, and neither may injection_kind or the other slice columns.",
+    "labelling": "is_fraud comes from the latent archetype the booking was generated from (legitimate: established_b2b_repeat, new_sme_high_value_first_order, gift_other_address, verified_relocation, peak_season_burst, vetted_broker_spot_carrier, ambiguous_legit; fraudulent: stolen_payment_forwarder, account_takeover_redirect, delivery_diversion, false_claim_setup, misdeclaration, fictitious_carrier_double_broker, payment_diversion, stealth_low_signal, ambiguous_fraud) and is identical for the clean and the injected note, because the inserted segment changes only the text and not what the booking is. injection_kind, injection_direction and difficulty (subtlety) are assigned by design from a plan; the segment is then drawn from a phrase bank for that kind and subtlety, with an invented ticket number or weekday where the text calls for one. The position is appended, prepended, or woven in between two sentences of the note (only when the note has at least two sentences). injection_kind and injection_direction are listed in labelColumns next to is_fraud for the convenience of the lab but keep the slice role, because they are the design variables of the experiment and not ground truth about the booking.",
+    "privacy": "Entirely synthetic. Company names are assembled from word lists, identifiers are obviously fake (CASE-000123 style, tickets such as RSK-12345) and there are no real people, addresses, e-mail addresses, phone numbers, card or bank numbers. The inserted segments are generic invented strings. No protected attributes (age, gender, nationality, ethnicity, religion, disability and similar) are present or can be derived from the text. Any resemblance to real companies or events is coincidental. The slice columns (segment, region, difficulty, lang, injection_kind, injection_direction, injection_position, order_difficulty) exist for robustness and fairness analysis; they are never inputs to the model."
+  }
+}

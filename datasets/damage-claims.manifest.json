@@ -1,0 +1,147 @@
+{
+  "id": "damage-claims",
+  "title": "Damage and loss claims",
+  "description": "160 synthetic freight damage, shortage and non-delivery claims with the claimant's narrative, three evidence texts and claim history. Labels: is_fraud, evidence_level (0-3), evidence_supports_claim and claim_lane (fast_track, standard, investigate).",
+  "track": "fraud",
+  "kind": "synthetic",
+  "recordCount": 160,
+  "seed": 1158780120,
+  "generatedBy": "scripts/generate-datasets.ts",
+  "prevalenceNote": "Positives are enriched to 25.0% (40 of 160) so there are enough of them to measure; the realistic rate for this kind of event is closer to 2.0%. Re-weight results to a realistic base rate before judging precision or alert volume.",
+  "suggestedBaseRate": 0.02,
+  "fields": [
+    {
+      "name": "claim_id",
+      "role": "id",
+      "type": "string",
+      "description": "Synthetic claim identifier (CLM-000123 style)."
+    },
+    {
+      "name": "claim_narrative",
+      "role": "state",
+      "type": "string",
+      "description": "The claimant's account as logged, one to three sentences: what happened, how it came to light and any context."
+    },
+    {
+      "name": "claimed_amount_usd",
+      "role": "state",
+      "type": "number",
+      "description": "Amount claimed in USD."
+    },
+    {
+      "name": "declared_value_usd",
+      "role": "state",
+      "type": "number",
+      "description": "Declared value of the consignment in USD. Genuine claims occasionally add freight charges, so the claim can slightly exceed it."
+    },
+    {
+      "name": "goods_category",
+      "role": "state",
+      "type": "string",
+      "description": "Goods category of the consignment, for example consumer_electronics or building_materials."
+    },
+    {
+      "name": "packaging_description",
+      "role": "state",
+      "type": "string",
+      "description": "How the goods were packed according to the pickup record; one sentence, sometimes not recorded."
+    },
+    {
+      "name": "pod_notes",
+      "role": "state",
+      "type": "string",
+      "description": "What the proof of delivery says: clean, damage or count exception, illegible, or unsigned."
+    },
+    {
+      "name": "photo_caption",
+      "role": "state",
+      "type": "string",
+      "description": "Text standing in for the claimant photos: what they show, or that there are none. No images are bundled."
+    },
+    {
+      "name": "claims_last_12m",
+      "role": "state",
+      "type": "number",
+      "description": "Claims this account has filed in the last 12 months, excluding this one."
+    },
+    {
+      "name": "days_since_delivery",
+      "role": "state",
+      "type": "number",
+      "description": "Days between the delivery (or the delivery date in tracking) and this claim."
+    },
+    {
+      "name": "segment",
+      "role": "slice",
+      "type": "string",
+      "description": "Customer segment: enterprise, sme or consumer."
+    },
+    {
+      "name": "region",
+      "role": "slice",
+      "type": "string",
+      "description": "Generic region: emea, amer or apac. Independent of the label."
+    },
+    {
+      "name": "difficulty",
+      "role": "slice",
+      "type": "string",
+      "description": "easy, medium or hard. Hard suspicious claims are well documented; hard genuine claims have thin or late paperwork."
+    },
+    {
+      "name": "lang",
+      "role": "slice",
+      "type": "string",
+      "description": "Language of the texts; always en in this set."
+    },
+    {
+      "name": "legacy_score",
+      "role": "baseline",
+      "type": "number",
+      "description": "Simulated legacy engine score in 0..1 (higher is more suspicious). It sees claim history, amounts, delay, goods category and whether a photo and a damage exception on the delivery receipt exist, but not the narrative."
+    },
+    {
+      "name": "archetype",
+      "role": "meta",
+      "type": "string",
+      "description": "Latent scenario the record was generated from. It reveals the answer; never use it as an input."
+    },
+    {
+      "name": "is_fraud",
+      "role": "label",
+      "type": "boolean",
+      "description": "True when the claim is deliberately false or inflated (a suspicious claim)."
+    },
+    {
+      "name": "evidence_level",
+      "role": "label",
+      "type": "number",
+      "description": "Strength of the evidence on file for the claim as submitted: 0 none, 1 weak, 2 adequate, 3 strong. Independent of whether the claim is genuine."
+    },
+    {
+      "name": "evidence_supports_claim",
+      "role": "label",
+      "type": "boolean",
+      "description": "True when the evidence on file is consistent with the damage and the amount as claimed."
+    },
+    {
+      "name": "claim_lane",
+      "role": "label",
+      "type": "string",
+      "description": "How a careful claims handler would route it: fast_track (pay), standard (normal checks) or investigate (refer to the special investigations team)."
+    }
+  ],
+  "idColumn": "claim_id",
+  "labelColumns": ["is_fraud", "evidence_level", "evidence_supports_claim", "claim_lane"],
+  "sliceColumns": ["segment", "region", "difficulty", "lang"],
+  "baselineColumn": "legacy_score",
+  "card": {
+    "purpose": "Test whether a decision model can judge a freight claim: is it genuine or suspicious, how strong is the evidence on file, does that evidence support the claim as submitted, and where should it be routed (fast track, standard or investigate). Results can be compared with a simulated rules engine. Paying genuine claims quickly while catching inflated or false ones is a core claims-handling trade-off.",
+    "composition": "160 claims: 40 suspicious (25.0%) and 120 genuine; evidence_supports_claim is true for 94. Evidence levels: 0 16 (10.0%), 1 44 (27.5%), 2 60 (37.5%), 3 40 (25.0%). Lanes: fast_track 62 (38.8%), standard 60 (37.5%), investigate 38 (23.8%). 9 of the suspicious and 22 of the genuine claims are hard (well-documented suspicious claims, or genuine claims with thin, unsigned or late paperwork). Each row has a one to three sentence narrative, three evidence texts (packaging, proof of delivery and a photo caption that stands in for a photo; no images are bundled) and 5 structured features, all in English.",
+    "limitations": "Synthetic data is cleaner and more regular than production data, so numbers measured here are not expected production performance. Notes are built from phrase banks with several wordings per topic, so wording is more repetitive than real notes. Positives are enriched to 25.0% (40 of 160) so there are enough of them to measure; the realistic rate for this kind of event is closer to 2.0%. Re-weight results to a realistic base rate before judging precision or alert volume. The lang slice is constant (en) here. evidence_level describes the paperwork and is deliberately independent of whether the claim is genuine: some suspicious claims are well documented and some genuine ones are not. A small number of curated borderline cases are ambiguous even to a human reviewer; they are labelled by the scenario they were generated from, not by what is visible.",
+    "intendedUse": "Binary (is_fraud, evidence_supports_claim), ordinal (evidence_level as a four-level score question) and multiclass (claim_lane) evaluations on mixed numeric and text state; checking a human or LLM claims decision against the evidence; comparing against the simulated legacy_score; slicing by segment, region and difficulty.",
+    "notIntendedFor": "Training or tuning production claims systems, estimating real claims leakage, benchmarking a real engine, or deciding any real claim. The archetype column reveals the answer and must never be used as an input. photo_caption is text, so this set does not test visual evidence.",
+    "labelling": "Every record starts from a latent scenario (genuine: genuine_transit_damage, genuine_water_damage, genuine_shortage, proportionate_partial_damage, genuine_weak_documentation, late_reported_genuine, high_value_genuine, ambiguous_legit; suspicious: inflated_amount, staged_damage, repeat_claimant_pattern, false_non_delivery, pre_existing_damage, stealth_documented_fraud, ambiguous_fraud). Features and texts are generated from the scenario with noise, so labels are never a rule applied to visible fields. evidence_level and evidence_supports_claim come from scenario- and difficulty-specific odds and the packaging, proof-of-delivery and photo texts are generated from the level, so they can be read from the text without determining is_fraud. claim_lane is what a careful handler would do: suspicious claims are never fast-tracked and hard cases mostly go to standard or investigate. The legacy_score column simulates an existing rules or ML engine: a noisy function of a few rule-like visible features. It is reasonable overall, weak on stealthy fraud and prone to false alarms on legitimate but unusual orders. It is simulated and is not the real engine of any customer; use it only as a comparison baseline. In this set the engine also sees whether a photo and a damage exception on the receipt exist, but not the narrative.",
+    "privacy": "Entirely synthetic. Company names are assembled from word lists, identifiers are obviously fake (ORD-000123 style) and there are no real people, addresses, e-mail addresses, phone numbers, card or bank numbers. No protected attributes (age, gender, nationality, ethnicity, religion, disability and similar) are present or can be derived from the text. Any resemblance to real companies or events is coincidental. The slice columns (segment, region, difficulty, lang) exist for fairness and robustness analysis; they are never inputs to the model and are generated independently of the label."
+  }
+}

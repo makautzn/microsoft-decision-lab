@@ -1,0 +1,58 @@
+{
+  "id": "f5-proof-of-delivery",
+  "title": "Proof of delivery check",
+  "summary": "Check whether a delivery's GPS fix, scan time, signature and photo fit a genuine drop, and name the problem if they do not.",
+  "description": "A courier marks a parcel as delivered and the customer says it never arrived. The proof of delivery is the evidence: where the scanner was, when the scan happened, who signed and what the photo shows. Behind a disputed delivery there can be honest sloppiness, a driver closing stops early to save time, or a customer claiming non-delivery of a parcel that did arrive.\n\nDecision reads the delivery event as JSON together with the photo and answers two questions: is the proof consistent with a genuine delivery, and which problem does it show if it is not. The example is parcel PCL-480213, recorded as left at the front door. The scan was made 640 metres from the delivery address, 70 minutes after the promised window closed, with no recipient and no signature, and the photo shows a street, not a doorstep.\n\nA problem type is a starting point for the person reviewing the delivery, not a finding about the driver or the customer. Decision returns no rationale, so the reviewer still opens the delivery record before anything is decided.",
+  "track": "fraud",
+  "pattern": "verify-output",
+  "tags": ["proof-of-delivery", "image", "gps", "evidence"],
+  "whatToNotice": [
+    "Read both answers together. A low probability that the proof is consistent should come with a problem type that explains it.",
+    "Change one element at a time, for example set the GPS distance to 20 metres, and run again to see which element carries the answer.",
+    "The photo is a generated illustration. The point is how Decision combines an image with structured fields, not the picture itself."
+  ],
+  "request": {
+    "state": {
+      "parcel_id": "PCL-480213",
+      "handover": "left at the front door",
+      "promised_window": "09:00 to 12:00",
+      "scan_time": "13:10",
+      "minutes_outside_window": 70,
+      "gps_distance_from_delivery_address_m": 640,
+      "recipient_name": "none entered",
+      "signature_captured": false,
+      "photo": "image:proof-photo"
+    },
+    "questions": {
+      "proof_consistent": {
+        "type": "noul",
+        "instructions": "Is this proof of delivery consistent with a genuine delivery to the address on the order?",
+        "criteria": {
+          "true": "Location, timing, recipient or signature, and photo all fit a delivery made to the address on the order.",
+          "false": "At least one element contradicts a genuine delivery to the address on the order."
+        }
+      },
+      "problem": {
+        "type": "choice",
+        "instructions": "If the proof is not consistent, what is the main problem?",
+        "criteria": {
+          "none": "No problem: the proof fits a genuine delivery.",
+          "wrong_location": "The scan or the photo places the delivery away from the address on the order.",
+          "outside_window": "The delivery was recorded well outside the promised window, with no explanation.",
+          "recipient_or_signature_missing": "There is no recipient and no signature on a delivery that needs one.",
+          "photo_does_not_fit": "The photo does not match the handover described, for example a street scene for a doorstep drop.",
+          "cannot_tell": "The proof is odd, but no single problem stands out."
+        }
+      }
+    }
+  },
+  "fixtures": [
+    {
+      "name": "proof-photo",
+      "generator": "delivery-photo",
+      "params": {
+        "scene": "street"
+      }
+    }
+  ]
+}

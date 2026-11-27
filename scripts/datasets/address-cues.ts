@@ -1,0 +1,176 @@
+import type { CueBank } from './text';
+
+export const ADDRESS_CUES = {
+  ask: {
+    en: [
+      'Please change the delivery address for shipment {ship} to {dest}.',
+      'We need shipment {ship} redirected to {dest}.',
+      'Requesting a new drop-off for {ship}: {dest}.',
+      'Can you update the destination of {ship}? It should go to {dest} instead.',
+      'Address change for {ship}: the goods should now be delivered to {dest}.',
+      'Kindly redirect {ship} to {dest} before it is delivered.',
+      'Update needed on {ship}: the new delivery point is {dest}.',
+      'Shipment {ship} has to be delivered to {dest} rather than the address on the booking.',
+      'Could the driver bring {ship} to {dest} instead of the original address?',
+      'Please reroute {ship} to {dest}.',
+    ],
+  },
+  reason_moved: {
+    en: [
+      'The consignee moved last week and the old address is no longer in use.',
+      'They relocated and asked us to follow the move.',
+      'The recipient has changed address and the new one is on the shipment form.',
+      'Customer has moved and the building at the original address is empty now.',
+      'The old address was their previous site; they have since moved.',
+      'Consignee confirmed the move and gave the new delivery point.',
+      'Their office moved over the weekend, so the old dock is closed.',
+      'The recipient is no longer at the original location.',
+    ],
+  },
+  reason_typo: {
+    en: [
+      'The street number on the booking was entered wrong.',
+      'There is a typo in the postcode on the original request.',
+      'A digit was mistyped in the house number when the order was placed.',
+      'The booking has the wrong suite number.',
+      'Postcode on the label is one digit off.',
+      'The original address missed the building name, which causes mis-sorts.',
+      'The street name was misspelled when the shipment was created.',
+      'The unit on the original address was left out by mistake.',
+    ],
+  },
+  reason_absent: {
+    en: [
+      'Nobody is in during the day, so a pickup point suits the recipient better.',
+      'The recipient is rarely at the address on weekdays and asked for a collection point.',
+      'After a missed delivery the consignee asked for a collection point instead.',
+      'Recipient works shifts and cannot receive deliveries at the original address.',
+      'A first attempt found nobody in; the consignee prefers a self-service point.',
+      'The consignee asked for a pickup location close to their workplace.',
+      'They are away this week and want the goods left at a safe pickup point.',
+      'Recipient requested a collection point because the building has no concierge.',
+    ],
+  },
+  reason_gift: {
+    en: [
+      'It is a gift and the recipient gave us the address where they will be.',
+      'The sender planned a surprise and the recipient shared a better address for delivery.',
+      'Gift order: the recipient sent a different address after the sender booked.',
+      'The recipient is staying somewhere else for the holidays and shared that address.',
+      'Present for a friend; they asked for delivery at their other address instead.',
+      'The recipient messaged the sender a new address for the gift.',
+      "The sender booked with the recipient's old address, and the recipient supplied the current one.",
+      'Gift delivery: the recipient is travelling and gave the address where they will stay.',
+    ],
+  },
+  reason_forwarder: {
+    en: [
+      'The goods go on to our overseas buyer through our usual export forwarder.',
+      'Delivery should go to the forwarder who consolidates our export loads.',
+      "The buyer's forwarder collects from this warehouse and ships onward.",
+      'This is our contracted forwarder; the booking should have shown that address from the start.',
+      'The consignee arranged onward shipping through a forwarder and asked us to deliver there.',
+      'Cargo is being consolidated at the forwarder before the sea leg; the export papers are ready.',
+      'The final recipient is abroad and the forwarder handles customs for them.',
+      'Our buyer changed forwarder at short notice, so the delivery point moved.',
+    ],
+  },
+  reason_vague: {
+    en: [
+      'The customer needs it delivered somewhere else.',
+      'There was a change of plan on the receiving side.',
+      'The recipient asked for a different place; no further details were given.',
+      'It should go to the new location instead.',
+      "Delivery details changed on the customer's side.",
+      'The customer wants it somewhere more convenient.',
+      'They asked for a different delivery point and did not say why.',
+      'Plans changed and the original address no longer works.',
+    ],
+  },
+  reason_urgent: {
+    en: [
+      'This is time-critical and the driver should be told right away.',
+      'The customer needs the goods today and asked us to skip the usual back-and-forth.',
+      'They said any delay costs them a contract, so please process this immediately.',
+      'It needs to be done before the truck leaves the depot.',
+      'The requester pressed for an immediate update and said they would check back every hour.',
+      'It is very urgent; please confirm the change as soon as you can.',
+      'They asked that the change be applied before the next scan.',
+      'The deadline is today and the customer was insistent.',
+    ],
+  },
+  verified_callback: {
+    en: [
+      'We called the number on the account and the contact confirmed the change.',
+      'A callback to the contact named in the contract was completed and they agreed.',
+      'Customer service rang the consignee on the number from the original booking; confirmed.',
+      'The account manager spoke to the customer directly and noted their agreement.',
+      'Confirmed by phone with the person named on the booking.',
+      'A confirmation call to the registered contact number was successful.',
+      'We verified the request with the contact on file before submitting it.',
+      "Our dispatcher rang the shipper's usual contact and they confirmed this.",
+    ],
+  },
+  verified_documents: {
+    en: [
+      'A signed change form from the account holder is attached.',
+      'The new lease for {company} was uploaded as proof of the move.',
+      'Proof of the new address was supplied and matches the request.',
+      'The company registry entry shows the new premises.',
+      'Contract amendment {ref} lists the new delivery point.',
+      "The consignee's purchase order {ref} names the new address.",
+      "The change was authorised under the customer's standing delivery instructions.",
+      "The new site is already on the customer's delivery profile.",
+    ],
+  },
+  unverified_contact: {
+    en: [
+      'The requester gave a contact number that is not on the account.',
+      'The message came from an address that is not on file for this customer.',
+      'Requester wrote from a new e-mail address and asked us to use it from now on.',
+      'The callback number provided differs from the one in the booking.',
+      'They asked us to reach them on a different number than usual.',
+      "The sender's e-mail domain differs from the one used on earlier bookings.",
+      'A new contact person introduced themselves and asked to be the point of contact.',
+      'Account contact details were changed a few days before this request.',
+    ],
+  },
+  no_proof: {
+    en: [
+      'No supporting documents were attached.',
+      'They said the paperwork would follow later.',
+      'Proof of the new address was not provided.',
+      'No reference to a purchase order or contract was given.',
+      'The requester could not name the original order contact.',
+      'Nothing was attached; the requester promised to send details after the change.',
+      'The requester could not quote the booking reference, only the shipment number.',
+      'We have no document that shows the new location belongs to the consignee.',
+    ],
+  },
+  declines_verification: {
+    en: [
+      'The requester declined a callback and asked to keep it by message.',
+      'When asked to confirm by phone they said they could not talk right now.',
+      'A confirmation call was offered but not taken up.',
+      'They preferred not to go through the verification step.',
+      'Asked to log in to the portal, the requester said that was not possible.',
+      'The requester avoided answering the security question.',
+      'Offered a video check, the requester said they were travelling.',
+      'They asked us to skip the identity check because of the time.',
+    ],
+  },
+  neutral: {
+    en: [
+      'Driver has been informed.',
+      'Shipment is currently at {depot}.',
+      'Original delivery slot was {weekday} morning.',
+      'Tracking shows no delivery attempt yet.',
+      'Customer reference {ref}.',
+      'The shipment is within the standard transit window.',
+      'Dispatch noted the request in the shipment log.',
+      'Nothing else changed on the order.',
+    ],
+  },
+} satisfies Record<string, CueBank>;
+
+export type AddressCue = keyof typeof ADDRESS_CUES;

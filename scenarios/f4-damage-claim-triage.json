@@ -1,0 +1,110 @@
+{
+  "id": "f4-damage-claim-triage",
+  "title": "Damage claim triage",
+  "summary": "Weigh the evidence behind a damage claim, photo included, and pick a lane: fast track, standard checks or investigation.",
+  "description": "After a delivery, the consignee files a damage claim with a narrative, an amount and sometimes a photo. Paying genuine claims quickly matters, and so does noticing the claim whose story, photo and paperwork do not fit together. The claims team has to decide how much attention each file gets.\n\nDecision reads the narrative, the packaging description, the delivery record and the photo, and answers three questions: how strong the evidence is, whether it supports the claim as made, and which lane the claim belongs in. Evidence strength is not honesty: a genuine claim can be thinly documented, and a false one can look polished. In the example the narrative describes a cracked frame and shifted contents and calls the load a write-off, while the sample photo shows an intact parcel, the packaging was light and the delivery remark is illegible.\n\nInvestigate means a person looks at the claim more closely before any payment decision. It is not a finding of fraud, and nothing is denied automatically. Decision returns no rationale, so the lane is a pointer to where the file needs reading.",
+  "track": "fraud",
+  "pattern": "triage-at-scale",
+  "tags": ["claims", "damage", "image", "evidence"],
+  "whatToNotice": [
+    "Compare the three answers together. Evidence strength, support for the claim and the lane should tell one story, and a file where they disagree is the one worth reading.",
+    "Delete the photo line and run again. The difference between the two runs is what the picture contributed.",
+    "Evidence strength describes the file, not the claimant. A thin file is a reason to ask for more, not a finding."
+  ],
+  "request": {
+    "state": "Claim narrative: The crate was dropped at some point; the frame is cracked and the contents shifted. The load is a write-off from our side and the claim covers all of it. The consignment was routed through Depot E-23.\nClaimed amount: USD 4490 against a declared value of USD 4820. Goods: auto_parts.\nPackaging: Light packaging for the weight; no dividers between units.\nDelivery record: A remark was added but the handwriting cannot be read.\nPhoto: image:claim-photo\nClaims by this account in the last 12 months: 0. Days since delivery: 3.",
+    "questions": {
+      "evidence_strength": {
+        "type": "score",
+        "instructions": "How strong is the evidence in this file for the damage and the amount claimed?",
+        "criteria": [
+          "None: nothing in the file backs up the damage or the amount.",
+          "Weak: some support, but vague, partial or hard to check.",
+          "Adequate: the narrative, packaging and delivery record fit the damage claimed.",
+          "Strong: specific evidence that matches the damage and the amount."
+        ]
+      },
+      "evidence_supports_claim": {
+        "type": "noul",
+        "instructions": "Is the evidence consistent with the damage and the amount claimed?",
+        "criteria": {
+          "true": "The narrative, packaging, delivery record and photo fit the claimed damage and amount.",
+          "false": "Something in the file contradicts the claimed damage or amount, or the file does not back it up."
+        }
+      },
+      "claim_lane": {
+        "type": "choice",
+        "instructions": "Which lane should this claim go to?",
+        "criteria": {
+          "fast_track": "Pay promptly: the file is consistent and low risk.",
+          "standard": "Run the normal checks before payment.",
+          "investigate": "Refer to special investigations. A person reviews the claim before any payment decision."
+        }
+      }
+    }
+  },
+  "fixtures": [
+    {
+      "name": "claim-photo",
+      "generator": "damage-photo",
+      "params": {
+        "severity": "none"
+      }
+    }
+  ],
+  "evaluation": {
+    "datasetId": "damage-claims",
+    "stateMode": "template",
+    "stateTemplate": "Claim narrative: {{claim_narrative}}\nClaimed amount: USD {{claimed_amount_usd}} against a declared value of USD {{declared_value_usd}}. Goods: {{goods_category}}.\nPackaging: {{packaging_description}}\nDelivery record: {{pod_notes}}\nPhoto caption: {{photo_caption}}\nClaims by this account in the last 12 months: {{claims_last_12m}}. Days since delivery: {{days_since_delivery}}.",
+    "stateFields": [],
+    "questions": {
+      "evidence_strength": {
+        "type": "score",
+        "instructions": "How strong is the evidence in this file for the damage and the amount claimed?",
+        "criteria": [
+          "None: nothing in the file backs up the damage or the amount.",
+          "Weak: some support, but vague, partial or hard to check.",
+          "Adequate: the narrative, packaging and delivery record fit the damage claimed.",
+          "Strong: specific evidence that matches the damage and the amount."
+        ]
+      },
+      "evidence_supports_claim": {
+        "type": "noul",
+        "instructions": "Is the evidence consistent with the damage and the amount claimed?",
+        "criteria": {
+          "true": "The narrative, packaging, delivery record and photo fit the claimed damage and amount.",
+          "false": "Something in the file contradicts the claimed damage or amount, or the file does not back it up."
+        }
+      },
+      "claim_lane": {
+        "type": "choice",
+        "instructions": "Which lane should this claim go to?",
+        "criteria": {
+          "fast_track": "Pay promptly: the file is consistent and low risk.",
+          "standard": "Run the normal checks before payment.",
+          "investigate": "Refer to special investigations. A person reviews the claim before any payment decision."
+        }
+      }
+    },
+    "targets": [
+      {
+        "kind": "multiclass",
+        "question": "claim_lane",
+        "labelColumn": "claim_lane"
+      },
+      {
+        "kind": "binary",
+        "question": "evidence_supports_claim",
+        "labelColumn": "evidence_supports_claim",
+        "positive": true
+      },
+      {
+        "kind": "ordinal",
+        "question": "evidence_strength",
+        "labelColumn": "evidence_level"
+      }
+    ],
+    "sliceColumns": ["segment", "region", "difficulty", "lang"],
+    "idColumn": "claim_id"
+  }
+}

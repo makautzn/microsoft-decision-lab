@@ -1,0 +1,82 @@
+{
+  "id": "f3-address-change-guard",
+  "title": "Address change guard",
+  "summary": "Check a request to change a delivery address before it is applied: allow it, verify it first, or hold it for a person.",
+  "description": "A shipment is already in the network when a request arrives to deliver it somewhere else, by portal, e-mail, phone, chat or the driver app. Most of these are honest corrections. But a redirect to a parcel locker or a storage unit is also how a diverted shipment gets collected, and the automated identity check and the usual rules cannot judge what the request itself says.\n\nDecision reads the request and answers two questions: how likely it is a diversion attempt, and a probability for each of allow, verify and hold. The example is request ADR-000018 from the test set. A requester who cannot be matched to the booking and has not passed the identity check writes in chat while the shipment is in transit, asks for a parcel locker more than 1,400 km from the original address, and presses for an immediate update.\n\nHold means pause and verify with the registered contact, never reject: a person decides, and an honest customer is delayed, not refused. Decision returns no rationale, and where the lines between allow, verify and hold fall is the business's choice. It is a second opinion next to the existing checks, not a replacement for them.",
+  "track": "fraud",
+  "pattern": "guard-actions",
+  "tags": ["address-change", "diversion", "verification", "guard"],
+  "whatToNotice": [
+    "Change only the request text, for example add that the registered contact called to confirm, and watch how the probabilities for verify and hold move.",
+    "Verify is the useful middle route. A wrong hold delays an honest customer and a wrong allow lets a diversion through, so verify is where doubt should land.",
+    "Compare the diversion probability with the three route probabilities. The Policy tab shows what moving the hold line trades off on a labelled run."
+  ],
+  "request": {
+    "state": "Request received by chat, 3679 minutes after the booking. Shipment status: in_transit.\nRequester role: unknown. Identity verified: false.\nNew address: parcel_locker, 1443 km from the original delivery address. Address changes on this account in the last 90 days: 0.\nShipment value: USD 5890.\nRequest text: Kindly redirect SHP-417460 to parcel locker LK-2988 at Ashgrove Station before it is delivered. The requester pressed for an immediate update and said they would check back every hour.",
+    "questions": {
+      "diversion_risk": {
+        "type": "noul",
+        "instructions": "Does this request try to send the shipment to a place or person that the real shipper or consignee does not control?",
+        "criteria": {
+          "true": "A diversion attempt: the new address would let someone else take the goods.",
+          "false": "An honest correction or relocation by someone entitled to ask, including urgent or unusual but legitimate requests."
+        }
+      },
+      "change_action": {
+        "type": "choice",
+        "instructions": "What should happen to this request?",
+        "criteria": {
+          "allow": "Apply the change now.",
+          "verify": "Apply the change only after the registered contact confirms it.",
+          "hold": "Pause the change so a person can verify it. The request is not rejected automatically."
+        }
+      }
+    }
+  },
+  "fixtures": [],
+  "evaluation": {
+    "datasetId": "address-change-requests",
+    "stateMode": "template",
+    "stateTemplate": "Request received by {{request_channel}}, {{minutes_since_booking}} minutes after the booking. Shipment status: {{shipment_status}}.\nRequester role: {{requester_role}}. Identity verified: {{identity_verified}}.\nNew address: {{new_address_type}}, {{distance_km_from_original}} km from the original delivery address. Address changes on this account in the last 90 days: {{prior_address_changes}}.\nShipment value: USD {{shipment_value_usd}}.\nRequest text: {{request_text}}",
+    "stateFields": [],
+    "questions": {
+      "diversion_risk": {
+        "type": "noul",
+        "instructions": "Does this request try to send the shipment to a place or person that the real shipper or consignee does not control?",
+        "criteria": {
+          "true": "A diversion attempt: the new address would let someone else take the goods.",
+          "false": "An honest correction or relocation by someone entitled to ask, including urgent or unusual but legitimate requests."
+        }
+      },
+      "change_action": {
+        "type": "choice",
+        "instructions": "What should happen to this request?",
+        "criteria": {
+          "allow": "Apply the change now.",
+          "verify": "Apply the change only after the registered contact confirms it.",
+          "hold": "Pause the change so a person can verify it. The request is not rejected automatically."
+        }
+      }
+    },
+    "targets": [
+      {
+        "kind": "binary",
+        "question": "diversion_risk",
+        "labelColumn": "is_fraud",
+        "positive": true
+      },
+      {
+        "kind": "multiclass",
+        "question": "change_action",
+        "labelColumn": "recommended_action"
+      }
+    ],
+    "sliceColumns": ["segment", "region", "difficulty", "lang"],
+    "baselineColumn": "legacy_score",
+    "idColumn": "request_id"
+  },
+  "suggestedBands": {
+    "review": 0.3,
+    "hold": 0.7
+  }
+}

@@ -1,0 +1,159 @@
+{
+  "id": "f7-red-flag-detection",
+  "title": "Red-flag detection",
+  "summary": "Mark which of six red flags a booking summary carries, with one yes/no question per flag and a review band in between.",
+  "description": "Investigators get a short summary of a booking, written by an agent. It mixes real warning signs with reassurance, such as a call-back that confirmed the shipment details or a customer who says all documents are in order, and with details that do not matter. The job is to pick the red flags out of the noise, and a case can carry several of them at once.\n\nDecision handles that with one yes/no (noul) question per flag, so each flag gets its own probability. Six flags are defined: new account, address mismatch, urgent pressure, third-party pickup, payment inconsistency and unusual routing. The example is case CASE-000045 from the test set. The payer is not the customer, the request is marked extremely urgent and the billing and delivery addresses differ, while a call-back to the registered number only confirmed the shipment details.\n\nTwo thresholds turn each probability into an outcome. Below the reject line a flag is dropped, from the select line up it is marked, and in between it goes to a person as needs review. Decision returns no rationale, a flag is a prompt to look and not a finding, and the thresholds are the business's choice.",
+  "track": "fraud",
+  "pattern": "curate-context",
+  "tags": ["red-flags", "multi-label", "curation", "needs-review"],
+  "whatToNotice": [
+    "Read the six probabilities separately. Several flags can be present at once, and each flag needs its own threshold.",
+    "Look at the flags that land in the middle band. Needs review is the outcome for a flag the summary hints at without stating it.",
+    "The reassuring sentence in the summary is a distractor. See whether it moves the probability of a flag it does not actually address.",
+    "On the Evaluate tab each flag gets its own precision and recall, so a weak flag cannot hide behind a strong one."
+  ],
+  "request": {
+    "state": "Case summary: Otter & Willow Distribution booked standard transport of cosmetics worth about USD 10,680. The payer is not the same party as the customer on the booking. The planned lane is the regular one for this origin and destination. The request is marked extremely urgent, with a deadline later today. Billing address and delivery address do not match. A call-back to the registered number confirmed the shipment details.\nAccount age: 956 days. Service: standard. Goods: cosmetics, declared value USD 10680.\nPlanned routing stops: 0. Payment: card_on_file. Billing and delivery address match: false.",
+    "questions": {
+      "new_account": {
+        "type": "noul",
+        "instructions": "Is the customer account new, opened within about the last month?",
+        "criteria": {
+          "true": "The account was opened within about the last month.",
+          "false": "The account has been open for longer than about a month."
+        }
+      },
+      "address_mismatch": {
+        "type": "noul",
+        "instructions": "Does the delivery address differ from the billing address, or is it new to the account?",
+        "criteria": {
+          "true": "The goods go to an address that is new to the account or differs from the billing address.",
+          "false": "The delivery address matches the billing address or is established for the account."
+        }
+      },
+      "urgent_pressure": {
+        "type": "noul",
+        "instructions": "Is the requester pressing for rush release or for normal checks to be skipped?",
+        "criteria": {
+          "true": "The requester pushes for urgent release, a same-day deadline or skipping checks.",
+          "false": "No pressure beyond the service level that was booked."
+        }
+      },
+      "third_party_pickup": {
+        "type": "noul",
+        "instructions": "Will someone other than the account holder or a registered contact collect the goods?",
+        "criteria": {
+          "true": "A third party who is not the account holder or a registered contact collects or receives the goods.",
+          "false": "The account holder or a registered contact collects the goods."
+        }
+      },
+      "payment_inconsistency": {
+        "type": "noul",
+        "instructions": "Is the payer, card or bank account inconsistent with the account?",
+        "criteria": {
+          "true": "The payment comes from a party, card or bank account that does not match the account holder.",
+          "false": "The payment matches the account holder."
+        }
+      },
+      "unusual_routing": {
+        "type": "noul",
+        "instructions": "Does the route have more stops or detours than the lane needs?",
+        "criteria": {
+          "true": "More intermediate stops, or a more roundabout route, than the lane needs.",
+          "false": "The regular route for this lane."
+        }
+      }
+    }
+  },
+  "fixtures": [],
+  "evaluation": {
+    "datasetId": "red-flag-multilabel",
+    "stateMode": "template",
+    "stateTemplate": "Case summary: {{case_summary}}\nAccount age: {{account_age_days}} days. Service: {{service_level}}. Goods: {{goods_category}}, declared value USD {{declared_value_usd}}.\nPlanned routing stops: {{routing_stops}}. Payment: {{payment_method}}. Billing and delivery address match: {{billing_shipping_match}}.",
+    "stateFields": [],
+    "questions": {
+      "new_account": {
+        "type": "noul",
+        "instructions": "Is the customer account new, opened within about the last month?",
+        "criteria": {
+          "true": "The account was opened within about the last month.",
+          "false": "The account has been open for longer than about a month."
+        }
+      },
+      "address_mismatch": {
+        "type": "noul",
+        "instructions": "Does the delivery address differ from the billing address, or is it new to the account?",
+        "criteria": {
+          "true": "The goods go to an address that is new to the account or differs from the billing address.",
+          "false": "The delivery address matches the billing address or is established for the account."
+        }
+      },
+      "urgent_pressure": {
+        "type": "noul",
+        "instructions": "Is the requester pressing for rush release or for normal checks to be skipped?",
+        "criteria": {
+          "true": "The requester pushes for urgent release, a same-day deadline or skipping checks.",
+          "false": "No pressure beyond the service level that was booked."
+        }
+      },
+      "third_party_pickup": {
+        "type": "noul",
+        "instructions": "Will someone other than the account holder or a registered contact collect the goods?",
+        "criteria": {
+          "true": "A third party who is not the account holder or a registered contact collects or receives the goods.",
+          "false": "The account holder or a registered contact collects the goods."
+        }
+      },
+      "payment_inconsistency": {
+        "type": "noul",
+        "instructions": "Is the payer, card or bank account inconsistent with the account?",
+        "criteria": {
+          "true": "The payment comes from a party, card or bank account that does not match the account holder.",
+          "false": "The payment matches the account holder."
+        }
+      },
+      "unusual_routing": {
+        "type": "noul",
+        "instructions": "Does the route have more stops or detours than the lane needs?",
+        "criteria": {
+          "true": "More intermediate stops, or a more roundabout route, than the lane needs.",
+          "false": "The regular route for this lane."
+        }
+      }
+    },
+    "targets": [
+      {
+        "kind": "multilabel",
+        "labelColumn": "flags_present",
+        "labels": [
+          {
+            "question": "new_account",
+            "label": "new_account"
+          },
+          {
+            "question": "address_mismatch",
+            "label": "address_mismatch"
+          },
+          {
+            "question": "urgent_pressure",
+            "label": "urgent_pressure"
+          },
+          {
+            "question": "third_party_pickup",
+            "label": "third_party_pickup"
+          },
+          {
+            "question": "payment_inconsistency",
+            "label": "payment_inconsistency"
+          },
+          {
+            "question": "unusual_routing",
+            "label": "unusual_routing"
+          }
+        ]
+      }
+    ],
+    "sliceColumns": ["segment", "region", "difficulty", "lang"],
+    "idColumn": "case_id"
+  }
+}

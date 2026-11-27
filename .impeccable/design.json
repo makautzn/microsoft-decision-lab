@@ -1,0 +1,427 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-27T05:18:10.923Z",
+  "title": "Design System: Microsoft Decision Lab",
+  "extensions": {
+    "colorMeta": {
+      "brand-blue": {
+        "role": "primary",
+        "displayName": "Decision Blue",
+        "canonical": "#0f6cbd",
+        "tonalRamp": ["#0a2e4a", "#0e4775", "#115ea3", "#0f6cbd", "#479ef5", "#77b7f7", "#b4d6fa", "#ebf3fc"],
+        "description": "The only accent hue. Fills the Run button, the rail and the selected answer."
+      },
+      "brand-blue-hover": {
+        "role": "primary",
+        "displayName": "Decision Blue Hover",
+        "canonical": "#115ea3",
+        "tonalRamp": ["#0a2e4a", "#0e4775", "#115ea3", "#0f6cbd", "#479ef5", "#77b7f7", "#b4d6fa", "#ebf3fc"],
+        "description": "Hover fill of the primary button."
+      },
+      "brand-blue-pressed": {
+        "role": "primary",
+        "displayName": "Decision Blue Pressed",
+        "canonical": "#0c3b5e",
+        "tonalRamp": ["#0a2e4a", "#0e4775", "#115ea3", "#0f6cbd", "#479ef5", "#77b7f7", "#b4d6fa", "#ebf3fc"],
+        "description": "Pressed fill of the primary button."
+      },
+      "on-brand": {
+        "role": "neutral",
+        "displayName": "On Brand",
+        "canonical": "#ffffff",
+        "tonalRamp": ["#616161", "#707070", "#d1d1d1", "#e0e0e0", "#ebebeb", "#f5f5f5", "#fafafa", "#ffffff"],
+        "description": "The label on the Decision Blue fill."
+      },
+      "ground": {
+        "role": "neutral",
+        "displayName": "Bench Ground",
+        "canonical": "#fafafa",
+        "tonalRamp": ["#616161", "#707070", "#d1d1d1", "#e0e0e0", "#ebebeb", "#f5f5f5", "#fafafa", "#ffffff"],
+        "description": "The shell, the navigation drawer and the sticky command bar."
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Raised Surface",
+        "canonical": "#ffffff",
+        "tonalRamp": ["#616161", "#707070", "#d1d1d1", "#e0e0e0", "#ebebeb", "#f5f5f5", "#fafafa", "#ffffff"],
+        "description": "The app bar, the selected Segmented option, chart label halos and the timeline duration chip."
+      },
+      "well": {
+        "role": "neutral",
+        "displayName": "Sunken Well",
+        "canonical": "#f5f5f5",
+        "tonalRamp": ["#242424", "#424242", "#616161", "#707070", "#d1d1d1", "#e0e0e0", "#ebebeb", "#f5f5f5"],
+        "description": "The Segmented group, code wells, and the hover plate on navigation and list rows."
+      },
+      "track": {
+        "role": "neutral",
+        "displayName": "Track Grey",
+        "canonical": "#ebebeb",
+        "tonalRamp": ["#242424", "#424242", "#616161", "#707070", "#d1d1d1", "#e0e0e0", "#ebebeb", "#f5f5f5"],
+        "description": "Rail and bar tracks, and the selected plate on navigation and scenario rows."
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#e0e0e0",
+        "tonalRamp": ["#242424", "#424242", "#616161", "#707070", "#d1d1d1", "#e0e0e0", "#ebebeb", "#f5f5f5"],
+        "description": "1px separators and gridlines; also the pressed plate."
+      },
+      "stroke": {
+        "role": "neutral",
+        "displayName": "Stroke",
+        "canonical": "#d1d1d1",
+        "tonalRamp": ["#242424", "#424242", "#616161", "#707070", "#d1d1d1", "#e0e0e0", "#ebebeb", "#f5f5f5"],
+        "description": "Firmer lines: axes, ticks, bar borders, hatching and table header rules."
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#242424",
+        "tonalRamp": ["#242424", "#424242", "#616161", "#707070", "#d1d1d1", "#e0e0e0", "#ebebeb", "#f5f5f5"],
+        "description": "Primary text and labels, the threshold line and the neutral needle."
+      },
+      "ink-secondary": {
+        "role": "neutral",
+        "displayName": "Ink Secondary",
+        "canonical": "#424242",
+        "tonalRamp": ["#242424", "#424242", "#616161", "#707070", "#d1d1d1", "#e0e0e0", "#ebebeb", "#f5f5f5"],
+        "description": "Descriptions, notes and default control text."
+      },
+      "ink-tertiary": {
+        "role": "neutral",
+        "displayName": "Ink Tertiary",
+        "canonical": "#616161",
+        "tonalRamp": ["#242424", "#424242", "#616161", "#707070", "#d1d1d1", "#e0e0e0", "#ebebeb", "#f5f5f5"],
+        "description": "Units, tick and axis labels, terms and the footer."
+      },
+      "ink-quiet": {
+        "role": "neutral",
+        "displayName": "Ink Quiet",
+        "canonical": "#707070",
+        "tonalRamp": ["#242424", "#424242", "#616161", "#707070", "#d1d1d1", "#e0e0e0", "#ebebeb", "#f5f5f5"],
+        "description": "The bars that are not the selected answer."
+      },
+      "focus-ring": {
+        "role": "neutral",
+        "displayName": "Focus Ring",
+        "canonical": "#000000",
+        "tonalRamp": ["#000000", "#242424", "#424242", "#616161", "#707070", "#d1d1d1", "#ebebeb", "#ffffff"],
+        "description": "The focus ring: a 2px outline on hand-built parts, an inner stroke on Fluent buttons."
+      },
+      "positive-fill": {
+        "role": "status",
+        "displayName": "Positive Fill",
+        "canonical": "#9fd89f",
+        "tonalRamp": ["#094509", "#0e700e", "#107c10", "#359b35", "#54b054", "#9fd89f", "#c9eac9", "#f1faf1"],
+        "description": "Correct cells and successful steps; always beside an icon or label and a shape."
+      },
+      "positive-edge": {
+        "role": "status",
+        "displayName": "Positive Edge",
+        "canonical": "#107c10",
+        "tonalRamp": ["#094509", "#0e700e", "#107c10", "#359b35", "#54b054", "#9fd89f", "#c9eac9", "#f1faf1"],
+        "description": "Edge and marker colour for the positive tone."
+      },
+      "positive-icon": {
+        "role": "status",
+        "displayName": "Positive Icon",
+        "canonical": "#0e700e",
+        "tonalRamp": ["#094509", "#0e700e", "#107c10", "#359b35", "#54b054", "#9fd89f", "#c9eac9", "#f1faf1"],
+        "description": "The icon colour for the positive tone."
+      },
+      "caution-fill": {
+        "role": "status",
+        "displayName": "Caution Fill",
+        "canonical": "#f9e2ae",
+        "tonalRamp": ["#835b00", "#d39300", "#eaa300", "#efb839", "#f2c661", "#f9e2ae", "#fcefd3", "#fefbf4"],
+        "description": "Mistakes in the confusion matrix, and warnings such as rate limits."
+      },
+      "caution-edge": {
+        "role": "status",
+        "displayName": "Caution Edge",
+        "canonical": "#eaa300",
+        "tonalRamp": ["#835b00", "#d39300", "#eaa300", "#efb839", "#f2c661", "#f9e2ae", "#fcefd3", "#fefbf4"],
+        "description": "Edge and marker colour for the caution tone."
+      },
+      "caution-icon": {
+        "role": "status",
+        "displayName": "Caution Icon",
+        "canonical": "#d39300",
+        "tonalRamp": ["#835b00", "#d39300", "#eaa300", "#efb839", "#f2c661", "#f9e2ae", "#fcefd3", "#fefbf4"],
+        "description": "The icon colour for the caution tone."
+      },
+      "danger-fill": {
+        "role": "status",
+        "displayName": "Danger Fill",
+        "canonical": "#f1bbbc",
+        "tonalRamp": ["#751d1f", "#bc2f32", "#d13438", "#dc5e62", "#e37d80", "#f1bbbc", "#f8dadb", "#fdf6f6"],
+        "description": "Failures and errors; always beside an icon or label and a shape."
+      },
+      "danger-edge": {
+        "role": "status",
+        "displayName": "Danger Edge",
+        "canonical": "#d13438",
+        "tonalRamp": ["#751d1f", "#bc2f32", "#d13438", "#dc5e62", "#e37d80", "#f1bbbc", "#f8dadb", "#fdf6f6"],
+        "description": "Edge and marker colour for the danger tone, and the border of an invalid field."
+      },
+      "danger-icon": {
+        "role": "status",
+        "displayName": "Danger Icon",
+        "canonical": "#bc2f32",
+        "tonalRamp": ["#751d1f", "#bc2f32", "#d13438", "#dc5e62", "#e37d80", "#f1bbbc", "#f8dadb", "#fdf6f6"],
+        "description": "The icon colour for the danger tone, and a field's one-line error message beside its icon."
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "The page title in every page header, one per tab."
+      },
+      "section": {
+        "displayName": "Section",
+        "purpose": "Level-two section headings on long pages such as Policy and Evaluate."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Sub-heads, scenario group heads and empty-state titles."
+      },
+      "measure": {
+        "displayName": "Measure",
+        "purpose": "The headline number of an answer, in tabular figures, followed by its 12px unit."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "The workhorse for prose, fields, rows and controls."
+      },
+      "body-strong": {
+        "displayName": "Body Strong",
+        "purpose": "The single emphasis: names, captions, summaries, disclosure labels and the picked option."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Units, tick and axis labels, notes under a graphic, table cells, the model pill and the footer."
+      },
+      "code": {
+        "displayName": "Code",
+        "purpose": "JSON, code, commands, file names, ids, and wording or templates shown exactly as they are sent."
+      }
+    },
+    "shadows": [
+      {
+        "name": "Selected thumb (shadow4)",
+        "value": "0 0 2px rgba(0, 0, 0, 0.12), 0 2px 4px rgba(0, 0, 0, 0.14)",
+        "purpose": "The selected Segmented option and the ring marker on the score axis."
+      },
+      {
+        "name": "Floating (shadow8)",
+        "value": "0 0 2px rgba(0, 0, 0, 0.12), 0 4px 8px rgba(0, 0, 0, 0.14)",
+        "purpose": "The focused skip link, and Fluent's own menus, popovers and dialogs."
+      }
+    ],
+    "motion": [
+      {
+        "name": "Data ease",
+        "value": "420ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "The rail fill, needle, choice bars, score bars and ring marker move together on one curve."
+      },
+      {
+        "name": "Control ease",
+        "value": "100ms cubic-bezier(0.33, 0, 0.67, 1)",
+        "purpose": "Hover, pressed and selected changes on buttons and Segmented options."
+      },
+      {
+        "name": "Disclosure turn",
+        "value": "150ms cubic-bezier(0.33, 0, 0.67, 1)",
+        "purpose": "The 16px chevron turns 90 degrees when a details element opens."
+      },
+      {
+        "name": "Busy dim",
+        "value": "opacity 0.7 after a 250ms delay",
+        "purpose": "A busy result dims only after a delay, so quick runs do not flicker."
+      },
+      {
+        "name": "Reduced motion",
+        "value": "0.01ms",
+        "purpose": "Under prefers-reduced-motion every animation and transition collapses to this duration."
+      }
+    ],
+    "breakpoints": [
+      { "name": "Bar padding tightens", "value": "400px" },
+      { "name": "Compact bar and phone targets", "value": "720px" },
+      { "name": "Inline drawer and desktop gutter", "value": "900px" },
+      { "name": "Page column (max width)", "value": "1160px" },
+      { "name": "Workbench two panes", "value": "1280px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one primary action on a surface, Run on the Playground. Decision Blue fill, white semibold 14px label, 4px corners. Hover darkens to Decision Blue Hover, pressed to Decision Blue Pressed, and focus draws a black inner stroke with a white inner ring.",
+      "html": "<button type='button' class='ds-btn-primary'><svg viewBox='0 0 20 20' width='20' height='20' fill='currentColor' aria-hidden='true'><path d='M17.22 8.69a1.5 1.5 0 0 1 0 2.62l-10 5.5A1.5 1.5 0 0 1 5 15.5v-11A1.5 1.5 0 0 1 7.22 3.2zm-.48 1.75a.5.5 0 0 0 0-.88l-10-5.5A.5.5 0 0 0 6 4.5v11c0 .38.4.62.74.44z'/></svg>Run</button>",
+      "css": ".ds-btn-primary{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:96px;padding:5px 12px;border:1px solid transparent;border-radius:4px;background:#0f6cbd;color:#ffffff;font-family:'Segoe UI','Segoe UI Web (West European)',-apple-system,BlinkMacSystemFont,Roboto,'Helvetica Neue',sans-serif;font-size:14px;line-height:20px;font-weight:600;cursor:pointer;transition:background-color 100ms cubic-bezier(0.33,0,0.67,1),border-color 100ms cubic-bezier(0.33,0,0.67,1)}.ds-btn-primary:hover{background:#115ea3}.ds-btn-primary:hover:active{background:#0c3b5e}.ds-btn-primary:focus-visible{border-color:#000000;box-shadow:0 0 0 1px #000000 inset,0 0 0 2px #ffffff inset;outline:2px solid transparent}"
+    },
+    {
+      "name": "Subtle Button",
+      "kind": "button",
+      "refersTo": "button-subtle",
+      "description": "Every action that is not the main one, such as Show all options. A transparent plate with an Ink Secondary label; hover fills Sunken Well, press fills Hairline, and focus draws a black inner stroke.",
+      "html": "<button type='button' class='ds-btn-subtle'>Show all 6 options</button>",
+      "css": ".ds-btn-subtle{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:96px;padding:5px 12px;border:1px solid transparent;border-radius:4px;background:transparent;color:#424242;font-family:'Segoe UI','Segoe UI Web (West European)',-apple-system,BlinkMacSystemFont,Roboto,'Helvetica Neue',sans-serif;font-size:14px;line-height:20px;font-weight:600;cursor:pointer;transition:background-color 100ms cubic-bezier(0.33,0,0.67,1),color 100ms cubic-bezier(0.33,0,0.67,1)}.ds-btn-subtle:hover{background:#f5f5f5;color:#242424}.ds-btn-subtle:hover:active{background:#e0e0e0;color:#242424}.ds-btn-subtle:focus-visible{border-color:#000000;box-shadow:0 0 0 1px #000000 inset;outline:2px solid transparent}"
+    },
+    {
+      "name": "Field",
+      "kind": "input",
+      "description": "A 14px label above a 32px field with a 1px Stroke border, a darker bottom border and a 2px Decision Blue underline on focus. Units sit inside as a prefix or suffix, the hint is 12px Ink Tertiary, and an invalid field takes a red border and a one-line message beside its own icon.",
+      "html": "<div class='ds-fields'><div class='ds-field'><label class='ds-field-label' for='ds-cost'>Cost of one manual review (US dollars)</label><div class='ds-field-input'><span class='ds-field-affix'>$</span><input id='ds-cost' value='12.00'></div><div class='ds-field-hint'>The time a person spends on one order.</div></div><div class='ds-field ds-field-error'><label class='ds-field-label' for='ds-share'>Fraud share in production (percent)</label><div class='ds-field-input'><input id='ds-share' value='120'><span class='ds-field-affix'>%</span></div><div class='ds-field-msg'><svg viewBox='0 0 20 20' width='12' height='12' fill='currentColor' aria-hidden='true'><path d='M10 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16m0 10.5a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5M10 6a.5.5 0 0 0-.5.41v4.68a.5.5 0 0 0 1 0V6.41A.5.5 0 0 0 10 6'/></svg>Type a number from 0.01 to 99.9.</div></div></div>",
+      "css": ".ds-fields{display:flex;flex-direction:column;gap:16px;width:320px;max-width:100%;font-family:'Segoe UI','Segoe UI Web (West European)',-apple-system,BlinkMacSystemFont,Roboto,'Helvetica Neue',sans-serif}.ds-field{display:flex;flex-direction:column}.ds-field-label{padding:1px 0;margin-bottom:4px;font-size:14px;line-height:20px;font-weight:400;color:#242424}.ds-field-input{position:relative;display:flex;align-items:center;box-sizing:border-box;min-height:32px;padding:0 10px;background:#ffffff;border:1px solid #d1d1d1;border-bottom-color:#616161;border-radius:4px;color:#242424}.ds-field-input:hover{border-color:#c7c7c7;border-bottom-color:#575757}.ds-field-input::after{content:'';box-sizing:border-box;position:absolute;left:-1px;right:-1px;bottom:-1px;height:4px;border-bottom:2px solid #0f6cbd;border-radius:0 0 4px 4px;clip-path:inset(calc(100% - 2px) 0 0 0);transform:scaleX(0);transition:transform 150ms cubic-bezier(0.33,0,0.67,1)}.ds-field-input:focus-within::after{transform:scaleX(1)}.ds-field-input input{flex:1;min-width:0;padding:0 2px;border:0;outline:0;background:transparent;color:inherit;font-family:inherit;font-size:14px;line-height:20px}.ds-field-affix{color:#616161;font-size:14px;line-height:20px}.ds-field-hint{margin-top:4px;font-size:12px;line-height:16px;color:#616161}.ds-field-error .ds-field-input{border-color:#d13438}.ds-field-msg{display:flex;align-items:flex-start;gap:4px;margin-top:4px;font-size:12px;line-height:16px;color:#bc2f32}.ds-field-msg svg{flex:none;margin-top:2px}"
+    },
+    {
+      "name": "Navigation Item",
+      "kind": "nav",
+      "refersTo": "nav-pane",
+      "description": "Drawer navigation on Bench Ground: flat transparent plates grouped by verb under 12px semibold section heads. Hover fills Sunken Well, pressed fills Hairline, selected fills Track Grey with a semibold label, a filled Decision Blue icon and a slim Decision Blue marker. The label stays Ink Secondary in every state.",
+      "html": "<nav class='ds-nav' aria-label='Specimen'><div class='ds-nav-section'>Try</div><button type='button' class='ds-nav-item'><span class='ds-nav-icon'><svg viewBox='0 0 20 20' width='20' height='20' fill='currentColor' aria-hidden='true'><path d='M2 3.5C2 2.67 2.67 2 3.5 2h1C5.33 2 6 2.67 6 3.5v12.98c0 .83-.67 1.5-1.5 1.5h-1a1.5 1.5 0 0 1-1.5-1.5zM3.5 3a.5.5 0 0 0-.5.5v12.98c0 .28.22.5.5.5h1a.5.5 0 0 0 .5-.5V3.5a.5.5 0 0 0-.5-.5zm3.5.5C7 2.67 7.67 2 8.5 2h1c.83 0 1.5.67 1.5 1.5v12.98c0 .83-.67 1.5-1.5 1.5h-1a1.5 1.5 0 0 1-1.5-1.5zM8.5 3a.5.5 0 0 0-.5.5v12.98c0 .28.22.5.5.5h1a.5.5 0 0 0 .5-.5V3.5a.5.5 0 0 0-.5-.5zm7.22 3.16a1.5 1.5 0 0 0-1.87-1.1l-.75.2A1.5 1.5 0 0 0 12.04 7l2 9.8c.18.84 1.02 1.36 1.84 1.15l.99-.25c.79-.2 1.27-1 1.1-1.78zM14.12 6a.5.5 0 0 1 .62.37L17 16.14a.5.5 0 0 1-.37.6l-.98.25a.5.5 0 0 1-.61-.39l-2-9.8a.5.5 0 0 1 .35-.58z'/></svg></span><span>Scenarios</span></button><button type='button' class='ds-nav-item ds-nav-selected' aria-current='page'><span class='ds-nav-icon'><svg viewBox='0 0 20 20' width='20' height='20' fill='currentColor' aria-hidden='true'><path d='M5.5 3.5c0-.28.22-.5.5-.5h8a.5.5 0 0 1 0 1h-1v4.68q0 .88.42 1.66l.9 1.66H5.68l.9-1.65a3.5 3.5 0 0 0 .41-1.66V4H6a.5.5 0 0 1-.5-.5M5.15 13l-.97 1.79A1.5 1.5 0 0 0 5.5 17h9a1.5 1.5 0 0 0 1.32-2.21L14.85 13z'/></svg></span><span>Playground</span></button><div class='ds-nav-section'>Measure</div><button type='button' class='ds-nav-item'><span class='ds-nav-icon'><svg viewBox='0 0 20 20' width='20' height='20' fill='currentColor' aria-hidden='true'><path d='M5 3a2 2 0 0 0-2 2v10a2 2 0 1 0 4 0V5a2 2 0 0 0-2-2M4 5a1 1 0 0 1 2 0v10a1 1 0 1 1-2 0zm4 3a2 2 0 1 1 4 0v7a2 2 0 1 1-4 0zm2-1a1 1 0 0 0-1 1v7a1 1 0 1 0 2 0V8a1 1 0 0 0-1-1m3 4a2 2 0 1 1 4 0v4a2 2 0 1 1-4 0zm2-1a1 1 0 0 0-1 1v4a1 1 0 1 0 2 0v-4a1 1 0 0 0-1-1'/></svg></span><span>Evaluate</span></button><div class='ds-nav-footer'>Synthetic data only</div></nav>",
+      "css": ".ds-nav{box-sizing:border-box;width:232px;padding:8px 4px 8px 10px;background:#fafafa;border-right:1px solid #e0e0e0;font-family:'Segoe UI','Segoe UI Web (West European)',-apple-system,BlinkMacSystemFont,Roboto,'Helvetica Neue',sans-serif}.ds-nav-section{margin:8px 0 8px 10px;font-size:12px;line-height:16px;font-weight:600;color:#242424}.ds-nav-item{position:relative;display:flex;align-items:flex-start;gap:12px;width:100%;box-sizing:border-box;padding:6px 8px 6px 10px;border:0;border-radius:4px;background:transparent;color:#424242;font-family:inherit;font-size:14px;line-height:20px;font-weight:400;text-align:left;cursor:pointer;transition:background-color 100ms linear}.ds-nav-item:hover{background:#f5f5f5}.ds-nav-item:hover:active{background:#e0e0e0}.ds-nav-item:focus-visible{outline:2px solid #000000;outline-offset:-2px}.ds-nav-icon{display:inline-flex;flex:none;width:20px;height:20px}.ds-nav-selected,.ds-nav-selected:hover{background:#ebebeb;font-weight:600}.ds-nav-selected .ds-nav-icon{color:#0f6cbd}.ds-nav-selected::after{content:'';position:absolute;left:-6px;top:6px;width:4px;height:20px;border-radius:10000px;background:#0f6cbd}.ds-nav-footer{margin:16px 0 0 10px;font-size:12px;line-height:16px;color:#616161}"
+    },
+    {
+      "name": "Segmented Control",
+      "kind": "custom",
+      "refersTo": "segmented-group",
+      "description": "A radiogroup of buttons, used for Live and Recorded. A Sunken Well group with a hairline border and 4px corners; options have 2px corners. The selected option rises to Raised Surface with a small shadow and a semibold label, and a hidden semibold copy of the label reserves its width so selecting never shifts its neighbours.",
+      "html": "<div class='ds-seg' role='radiogroup' aria-label='Answer source'><button type='button' class='ds-seg-opt' role='radio' aria-checked='true'><span class='ds-seg-label'><span class='ds-seg-text'>Live</span><span class='ds-seg-sizer' aria-hidden='true'>Live</span></span></button><button type='button' class='ds-seg-opt' role='radio' aria-checked='false'><span class='ds-seg-label'><span class='ds-seg-text'>Recorded</span><span class='ds-seg-sizer' aria-hidden='true'>Recorded</span></span></button></div>",
+      "css": ".ds-seg{display:inline-flex;align-items:stretch;gap:2px;padding:2px;background:#f5f5f5;border:1px solid #e0e0e0;border-radius:4px;font-family:'Segoe UI','Segoe UI Web (West European)',-apple-system,BlinkMacSystemFont,Roboto,'Helvetica Neue',sans-serif}.ds-seg-opt{display:inline-flex;align-items:center;gap:4px;min-height:28px;padding:0 12px;border:0;border-radius:2px;background:transparent;color:#424242;font-family:inherit;font-size:14px;line-height:20px;font-weight:400;cursor:pointer;transition:background-color 100ms cubic-bezier(0.33,0,0.67,1),color 100ms cubic-bezier(0.33,0,0.67,1),box-shadow 100ms cubic-bezier(0.33,0,0.67,1)}.ds-seg-opt:hover{color:#242424}.ds-seg-opt[aria-checked='true']{background:#ffffff;color:#242424;font-weight:600;box-shadow:0 0 2px rgba(0,0,0,0.12),0 2px 4px rgba(0,0,0,0.14)}.ds-seg-opt:focus-visible{outline:2px solid #000000;outline-offset:1px}.ds-seg-label{display:inline-grid;justify-items:center}.ds-seg-text{grid-area:1/1}.ds-seg-sizer{grid-area:1/1;visibility:hidden;font-weight:600}"
+    },
+    {
+      "name": "Rail",
+      "kind": "custom",
+      "refersTo": "rail-track",
+      "description": "The signature graphic: one answer as a measured probability on a 0-100% scale. A 12px pill track with a Decision Blue fill, a slim capped needle in the tone's edge colour, a 2px labelled threshold line and ticks at 0, 25, 50, 75 and 100, framed by the answer's name, a tabular measure with its unit, and a note. The threshold label moves to the far side of its line when the answer sits within 8 points of it.",
+      "html": "<div class='ds-answer'><div class='ds-answer-head'><span class='ds-answer-name'>Fraud</span><span class='ds-answer-value'><span class='ds-answer-num'>72.0%</span><span class='ds-answer-unit'>probability</span></span></div><div class='ds-rail' role='img' aria-label='Fraud: 72.0 percent on a 0 to 100 percent scale. Threshold 60 percent.'><div class='ds-rail-plot'><div class='ds-rail-track'><div class='ds-rail-fill'></div></div><div class='ds-rail-threshold'></div><div class='ds-rail-threshold-label'>Threshold 60%</div><div class='ds-rail-needle'></div></div><div class='ds-rail-ticks'><span class='ds-tick ds-tick-0'>0%</span><span class='ds-tick ds-tick-25'>25%</span><span class='ds-tick ds-tick-50'>50%</span><span class='ds-tick ds-tick-75'>75%</span><span class='ds-tick ds-tick-100'>100%</span></div></div><p class='ds-answer-note'>Synthetic data. The threshold is illustrative.</p></div>",
+      "css": ".ds-answer{box-sizing:border-box;display:flex;flex-direction:column;gap:8px;width:360px;max-width:100%;margin:0;font-family:'Segoe UI','Segoe UI Web (West European)',-apple-system,BlinkMacSystemFont,Roboto,'Helvetica Neue',sans-serif;color:#242424}.ds-answer-head{display:flex;align-items:baseline;justify-content:space-between;column-gap:12px}.ds-answer-name{font-size:14px;line-height:20px;font-weight:600;color:#242424}.ds-answer-value{display:inline-flex;align-items:baseline;gap:4px}.ds-answer-num{font-size:16px;line-height:22px;font-weight:600;font-variant-numeric:tabular-nums;color:#242424}.ds-answer-unit{font-size:12px;line-height:16px;color:#616161}.ds-answer-note{margin:0;font-size:12px;line-height:16px;color:#424242}.ds-rail-plot{position:relative;height:44px}.ds-rail-track{position:absolute;left:0;right:0;top:28px;height:12px;box-sizing:border-box;overflow:hidden;border-radius:6px;background:#ebebeb;border:1px solid #e0e0e0}.ds-rail-fill{position:absolute;left:0;top:0;bottom:0;width:72%;background:#0f6cbd;transition:width 420ms cubic-bezier(0.16,1,0.3,1)}.ds-rail-threshold{position:absolute;left:60%;top:23px;width:2px;height:22px;margin-left:-1px;background:#242424}.ds-rail-threshold-label{position:absolute;left:60%;top:0;transform:translateX(-50%);white-space:nowrap;font-size:12px;line-height:16px;color:#424242}.ds-rail-needle{position:absolute;left:72%;top:21px;width:8px;height:22px;transform:translateX(-50%);background:currentColor;color:#0f6cbd;clip-path:polygon(0 0,8px 0,5.5px 5px,5.5px 100%,2.5px 100%,2.5px 5px);transition:left 420ms cubic-bezier(0.16,1,0.3,1)}.ds-rail-ticks{position:relative;height:22px;margin-top:4px}.ds-tick{position:absolute;top:0;padding-top:6px;font-size:12px;line-height:16px;font-variant-numeric:tabular-nums;color:#616161}.ds-tick::before{content:'';position:absolute;top:0;left:50%;width:1px;height:4px;background:#d1d1d1}.ds-tick-0{left:0}.ds-tick-0::before{left:0}.ds-tick-25{left:25%;transform:translateX(-50%)}.ds-tick-50{left:50%;transform:translateX(-50%)}.ds-tick-75{left:75%;transform:translateX(-50%)}.ds-tick-100{left:100%;transform:translateX(-100%)}.ds-tick-100::before{left:auto;right:0}"
+    },
+    {
+      "name": "Choice Bars",
+      "kind": "custom",
+      "refersTo": "choice-bar-track",
+      "description": "The probability of each option as a 12px bar on a shared track, sharing the rail's frame, easing and tones. The picked option is Decision Blue with a check-mark icon and a semibold label; the others are Ink Quiet; an abstention is hatched and tagged, so it needs no colour.",
+      "html": "<div class='ds-answer'><div class='ds-answer-head'><span class='ds-answer-name'>Decision</span><span class='ds-answer-value'><span class='ds-answer-num'>approve</span><span class='ds-answer-unit'>74.0%</span></span></div><ul class='ds-bars'><li class='ds-bar-row'><div class='ds-bar-line'><span class='ds-bar-name ds-bar-picked'><svg viewBox='0 0 20 20' width='16' height='16' fill='currentColor' aria-hidden='true'><path d='M10 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16m3.36 5.65a.5.5 0 0 0-.64-.06l-.07.06L9 11.3 7.35 9.65l-.07-.06a.5.5 0 0 0-.7.7l.07.07 2 2 .07.06c.17.11.4.11.56 0l.07-.06 4-4 .07-.08a.5.5 0 0 0-.06-.63'/></svg>approve</span><span class='ds-bar-pct'>74.0%</span></div><div class='ds-bar-track'><div class='ds-bar ds-bar-pick' style='width:74%'></div></div></li><li class='ds-bar-row'><div class='ds-bar-line'><span class='ds-bar-name'>review</span><span class='ds-bar-pct'>14.0%</span></div><div class='ds-bar-track'><div class='ds-bar' style='width:14%'></div></div></li><li class='ds-bar-row'><div class='ds-bar-line'><span class='ds-bar-name'>abstain<span class='ds-bar-tag'>(abstains)</span></span><span class='ds-bar-pct'>8.0%</span></div><div class='ds-bar-track'><div class='ds-bar ds-bar-abstain' style='width:8%'></div></div></li><li class='ds-bar-row'><div class='ds-bar-line'><span class='ds-bar-name'>hold</span><span class='ds-bar-pct'>4.0%</span></div><div class='ds-bar-track'><div class='ds-bar' style='width:4%'></div></div></li></ul><p class='ds-answer-note'>Lead over the runner-up: 60.0 points.</p></div>",
+      "css": ".ds-answer{box-sizing:border-box;display:flex;flex-direction:column;gap:8px;width:360px;max-width:100%;margin:0;font-family:'Segoe UI','Segoe UI Web (West European)',-apple-system,BlinkMacSystemFont,Roboto,'Helvetica Neue',sans-serif;color:#242424}.ds-answer-head{display:flex;align-items:baseline;justify-content:space-between;column-gap:12px}.ds-answer-name{font-size:14px;line-height:20px;font-weight:600;color:#242424}.ds-answer-value{display:inline-flex;align-items:baseline;gap:4px}.ds-answer-num{font-size:16px;line-height:22px;font-weight:600;font-variant-numeric:tabular-nums;color:#242424}.ds-answer-unit{font-size:12px;line-height:16px;color:#616161}.ds-answer-note{margin:0;font-size:12px;line-height:16px;color:#424242}.ds-bars{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}.ds-bar-row{display:flex;flex-direction:column;gap:2px}.ds-bar-line{display:flex;align-items:baseline;justify-content:space-between;column-gap:12px;font-size:14px;line-height:20px;color:#242424}.ds-bar-picked{font-weight:600}.ds-bar-picked svg{margin-right:4px;vertical-align:-2px;color:#0f6cbd}.ds-bar-pct{font-variant-numeric:tabular-nums}.ds-bar-tag{margin-left:8px;font-size:12px;line-height:16px;color:#424242}.ds-bar-track{height:12px;overflow:hidden;border-radius:2px;background:#ebebeb}.ds-bar{height:100%;border-radius:2px;background:#707070;transition:width 420ms cubic-bezier(0.16,1,0.3,1)}.ds-bar-pick{background:#0f6cbd}.ds-bar-abstain{box-sizing:border-box;background:transparent;background-image:repeating-linear-gradient(135deg,#d1d1d1 0 2px,transparent 2px 6px);border:1px solid #d1d1d1}"
+    },
+    {
+      "name": "Confusion Matrix",
+      "kind": "custom",
+      "description": "A real table of counts. Each cell carries its count in the 16px measure style, its share of the actual class and a plain-language note. Correct cells tint Positive Fill and mistakes tint Caution Fill, an 8% to 48% mix by share, so the ink stays legible and the meaning is carried by the words.",
+      "html": "<table class='ds-cm'><caption class='ds-cm-caption'>Fraud check on 300 orders</caption><tbody><tr><td colspan='2'></td><th class='ds-cm-axis' colspan='2'>Predicted</th></tr><tr><td colspan='2'></td><th scope='col' class='ds-cm-col'>fraud</th><th scope='col' class='ds-cm-col'>legit</th></tr><tr><th class='ds-cm-axis ds-cm-actual' rowspan='2'>Actual</th><th scope='row' class='ds-cm-row'>fraud</th><td class='ds-cm-cell' style='background:color-mix(in srgb, #9fd89f 44%, transparent)'><span class='ds-cm-count'>90</span><span class='ds-cm-share'>90.0% of actual fraud</span><span class='ds-cm-note'>True positive</span></td><td class='ds-cm-cell' style='background:color-mix(in srgb, #f9e2ae 12%, transparent)'><span class='ds-cm-count'>10</span><span class='ds-cm-share'>10.0% of actual fraud</span><span class='ds-cm-note'>False negative</span></td></tr><tr><th scope='row' class='ds-cm-row'>legit</th><td class='ds-cm-cell' style='background:color-mix(in srgb, #f9e2ae 9.6%, transparent)'><span class='ds-cm-count'>8</span><span class='ds-cm-share'>4.0% of actual legit</span><span class='ds-cm-note'>False positive</span></td><td class='ds-cm-cell' style='background:color-mix(in srgb, #9fd89f 46.4%, transparent)'><span class='ds-cm-count'>192</span><span class='ds-cm-share'>96.0% of actual legit</span><span class='ds-cm-note'>True negative</span></td></tr></tbody></table>",
+      "css": ".ds-cm{border-collapse:separate;border-spacing:4px;font-variant-numeric:tabular-nums;color:#242424;font-family:'Segoe UI','Segoe UI Web (West European)',-apple-system,BlinkMacSystemFont,Roboto,'Helvetica Neue',sans-serif}.ds-cm-caption{caption-side:top;padding-bottom:8px;text-align:left;font-size:14px;line-height:20px;font-weight:600;color:#242424}.ds-cm-axis{padding:4px;text-align:center;font-size:12px;line-height:16px;font-weight:600;color:#424242}.ds-cm-actual{writing-mode:vertical-rl;transform:rotate(180deg)}.ds-cm-col,.ds-cm-row{padding:4px 8px;font-size:14px;line-height:20px;font-weight:400;color:#242424}.ds-cm-col{text-align:center}.ds-cm-row{text-align:right}.ds-cm-cell{min-width:5rem;padding:8px;text-align:center;border-radius:4px;color:#242424}.ds-cm-count{display:block;font-size:16px;line-height:22px;font-weight:600}.ds-cm-share{display:block;font-size:12px;line-height:16px;color:#242424}.ds-cm-note{display:block;font-size:12px;line-height:16px;color:#424242}"
+    },
+    {
+      "name": "Disclosure",
+      "kind": "custom",
+      "description": "The single expand idiom, shared by every details element and the chart data-table toggle: a 16px chevron that turns 90 degrees when open, then a 14px semibold Ink label.",
+      "html": "<div class='ds-disc-stack'><details class='ds-disc' open><summary><svg class='ds-chev' viewBox='0 0 16 16' width='16' height='16' fill='currentColor' aria-hidden='true'><path d='M5.74 3.2a.75.75 0 0 0-.04 1.06L9.23 8 5.7 11.74a.75.75 0 1 0 1.1 1.02l4-4.25a.75.75 0 0 0 0-1.02l-4-4.25a.75.75 0 0 0-1.06-.04Z'/></svg>Technical details</summary><p>The request and the response, shown exactly as sent.</p></details><details class='ds-disc'><summary><svg class='ds-chev' viewBox='0 0 16 16' width='16' height='16' fill='currentColor' aria-hidden='true'><path d='M5.74 3.2a.75.75 0 0 0-.04 1.06L9.23 8 5.7 11.74a.75.75 0 1 0 1.1 1.02l4-4.25a.75.75 0 0 0 0-1.02l-4-4.25a.75.75 0 0 0-1.06-.04Z'/></svg>Data table</summary><p>The same values as the chart, as a table.</p></details></div>",
+      "css": ".ds-disc-stack{display:flex;flex-direction:column;gap:8px;width:320px;max-width:100%;font-family:'Segoe UI','Segoe UI Web (West European)',-apple-system,BlinkMacSystemFont,Roboto,'Helvetica Neue',sans-serif;font-size:14px;line-height:20px;color:#242424}.ds-disc summary{display:flex;align-items:flex-start;gap:8px;padding:4px 0;list-style:none;cursor:pointer;color:#242424;font-size:14px;line-height:20px;font-weight:600}.ds-disc summary::-webkit-details-marker{display:none}.ds-disc summary:focus-visible{outline:2px solid #000000;outline-offset:2px}.ds-chev{flex:none;margin-top:2px;transition:transform 150ms cubic-bezier(0.33,0,0.67,1)}.ds-disc[open] .ds-chev{transform:rotate(90deg)}.ds-disc p{margin:4px 0 0 24px;color:#424242}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Calibrated Bench",
+    "overview": "Microsoft Decision Lab is a workbench, not a showcase. It inherits Fluent 2 whole and sets it on a calm neutral ground (#fafafa) with one deep blue (#0f6cbd) as its only accent. The interface behaves like bench instruments that are read rather than admired, and it is a decision lab, not a chat demo: an answer is a measured probability read off a rail.\n\nThe recurring graphic is the rail: a 0-100% scale with ticks, a slim pill track, a blue fill, a capped needle and a labelled threshold line. A single answer is a measured probability drawn on that rail, and thresholds and costs are argued with numbers set in tabular figures. Bars, matrices, timelines and charts are hand-built in the same flat grammar: hairline grids, neutral text, one accent, and status tones only as fills, edges and icons.\n\nDensity is Operate: 14px body, 12px support text, one 1160px reading column, and a full-window two-pane workbench for the Playground. Light is the default; dark and system follow the same roles. Presenter mode scales all type by 1.25 so the room can read it.",
+    "keyCharacteristics": [
+      "Fluent 2 inherited, not restyled: every colour, space step, radius and type size is a Fluent token used through Griffel styles.",
+      "A flat tonal ground (#fafafa shell, #ffffff bar) separated by 1px hairlines (#e0e0e0); shadows only where a part is lifted or floats.",
+      "One deep-blue accent for the primary action, the rail fill and the selected answer.",
+      "Tabular figures on every measurement; monospace only for machine text (JSON, code, commands, ids and verbatim text).",
+      "The rail is the recurring graphic, and bars, matrices, timelines and charts share its grammar.",
+      "Status is tone plus an icon or label plus a shape; hatching marks abstains and skipped steps without colour.",
+      "One page width, one disclosure idiom, one primary button per surface.",
+      "Legible at distance and without colour or motion: Presenter scale, visible focus, forced-colors and reduced-motion handling."
+    ],
+    "rules": [
+      {
+        "name": "The One Accent Rule",
+        "body": "Decision Blue is the only accent hue. It marks the primary action, the rail's fill and the selected answer. Green, amber and red are state tones, never a second brand colour.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tone Beside Shape Rule",
+        "body": "Status never travels as colour alone: a tone always sits with a label or icon and a shape (a check-mark circle, a warning triangle, an error circle; hatching for abstains and skipped steps). Prose, labels and values stay in neutral ink; a status hue belongs to an icon, a fill or an edge, and reaches text only as a one-line message set beside its own icon (a field's error message, a warning line). Where a duration must sit inside a toned bar it goes in a neutral chip, and matrix cells use a light tint (an 8% to 48% mix of the tone fill) so the ink stays legible.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Figure Rule",
+        "body": "Every measured value is set with tabular figures (font-variant-numeric: tabular-nums), at any size: percentages, ticks, counts, costs, durations, readouts and table cells. Columns and live readouts must not jitter.",
+        "section": "typography"
+      },
+      {
+        "name": "The Two Weights Rule",
+        "body": "Regular (400) and semibold (600) are the only weights. There is no italic, no capitals and no letter-spacing; size and the one step to semibold carry the hierarchy.",
+        "section": "typography"
+      },
+      {
+        "name": "The Mono Is Data Rule",
+        "body": "Monospace marks machine text only: JSON, code, commands, file names, ids, and wording or templates shown exactly as they are sent. It is not used for headings, labels or measured values.",
+        "section": "typography"
+      },
+      {
+        "name": "The One Column Rule",
+        "body": "There is one page width, 1160px, shared by every tab; the Playground workbench is the single exception. A new tab adopts the column and does not invent a width.",
+        "section": "layout"
+      },
+      {
+        "name": "The Bigger Targets Rule",
+        "body": "A phone gets larger targets and icon-only labels, not a separate design: Segmented options grow to 36px tall and the app bar's icon buttons to 40x40, and the same components reflow.",
+        "section": "layout"
+      },
+      {
+        "name": "The Flat Ground Rule",
+        "body": "Separate with a hairline and a tonal step, not a shadow. A shadow belongs to a small part that moves or floats.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Two Corners Rule",
+        "body": "Small parts use 2px, containers use 4px, and only tracks and pills are round. A new shape picks one of the three and does not introduce a fourth radius.",
+        "section": "shapes"
+      },
+      {
+        "name": "The One Primary Rule",
+        "body": "A surface has one primary button, its main action, first in its command bar: Run on the Playground, and the matching run or commit action in each section, dialog or panel. Cancel and everything else is a default or subtle button.",
+        "section": "components"
+      },
+      {
+        "name": "The One Disclosure Rule",
+        "body": "Every expandable section uses the single disclosure idiom; a tab does not restyle it.",
+        "section": "components"
+      },
+      {
+        "name": "The Rail Is the Answer Surface Rule",
+        "body": "A single probability is drawn on the rail, with its threshold as a labelled line and the needle in the tone's edge colour. Other graphics borrow its tracks, ticks, tones and motion.",
+        "section": "components"
+      }
+    ],
+    "dos": [
+      "Do give each surface one primary button for its main action; on the Playground that is Run.",
+      "Do draw a single answer on the rail: a 0-100% scale with ticks at 0, 25, 50, 75 and 100, a Decision Blue fill, the capped needle, and the threshold as a 2px labelled line.",
+      "Do set every measurement in tabular figures and give each unit its own 12px Ink Tertiary label.",
+      "Do pair every status tone with an icon or label and a shape, and hatch abstentions and skipped steps.",
+      "Do use the single disclosure idiom for every expandable section, including the chart data table.",
+      "Do open each page section with a hairline, 24px of space and a 20px semibold heading.",
+      "Do give every graphic a text equivalent: a summary on the rail, an expandable data table and arrow-key readout on charts, and real tables for matrices.",
+      "Do show a visible focus ring in the Focus Ring colour on every interactive element (a 2px solid outline on hand-built parts, Fluent's own ring on Fluent controls), and keep forced-colors working with system colours.",
+      "Do take colours, spacing, radii and type from Fluent tokens inside Griffel styles.",
+      "Do ease data on the shared 420ms curve and let reduced motion collapse it."
+    ],
+    "donts": [
+      "Don't add a second accent hue; green, amber and red are state tones only.",
+      "Don't signal status by colour alone, and don't set prose, labels or values in a status hue; a tone reaches text only as a short message beside its own icon.",
+      "Don't use monospace for headings, labels, prose or measured values; it marks machine text.",
+      "Don't add a second page width or a per-tab disclosure idiom.",
+      "Don't put a shadow on a resting surface, section or bar; shadows belong to the selected Segmented option, the score ring, the skip link and floating Fluent overlays.",
+      "Don't use italics, capitals, letter-spacing or a third weight for emphasis.",
+      "Don't hard-code a hex colour in a component; colours come from Fluent tokens (the brand ramp in the theme is the one place hex values live), with system colours only in forced-colors mode.",
+      "Don't let the page scroll sideways; wide tables, matrices and charts scroll in their own focusable wrapper.",
+      "Don't put a second primary button beside a surface's main action, or restyle Run per tab."
+    ]
+  }
+}

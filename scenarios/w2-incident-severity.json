@@ -1,0 +1,79 @@
+{
+  "id": "w2-incident-severity",
+  "title": "Incident severity",
+  "summary": "Rate an operations incident on a four-level scale and decide whether to page the on-call engineer.",
+  "description": "A logistics platform raises incidents from monitoring, from depot staff and from customers. Someone has to judge quickly how serious each one is: a cosmetic glitch can wait until morning, while a stalled scan feed at several depots cannot.\n\nDecision answers two questions about each incident. The first is a score on four ordered levels, from minor to critical, with each level described in a sentence. The second is a yes/no question: should the on-call engineer be paged now. The example is incident INC-000021 from the test set: an operations report that the customer portal is failing for customers in one region, with about 2,100 customers affected, no manual workaround, and a line saying that an incident bridge is already running with the right people on it.\n\nThis is a warm-up for ordered answers. The levels are ordered, so a wrong answer one level off is a smaller miss than one three levels off, and the Evaluate tab scores them that way. Decision returns no rationale, and paging someone at night is a business choice about where the probability line sits.",
+  "track": "warmup",
+  "pattern": "triage-at-scale",
+  "tags": ["severity", "ordinal", "on-call", "score"],
+  "whatToNotice": [
+    "Look at the spread across the four levels, not only the most likely one. A probability split between two neighbouring levels says the incident sits on the line, which is useful information for the person deciding.",
+    "Compare the severity with the page probability. They are related but not the same: a large incident that a team is already handling may not need someone new to be woken.",
+    "Delete the incident-bridge sentence and run again, then change the customer estimate. See which facts move the page probability and which move the severity."
+  ],
+  "request": {
+    "state": "Source: ops_report. System: customer_portal.\nTitle: Portal not loading for customers in the north\nDescription: Portal traffic from one region is failing. Support is flooded with chat requests and cannot book anything for them. Roughly 2,100 customers are affected. It has been going on for roughly an hour. No manual workaround on our side. An incident bridge is already running with the right people on it.\nAffected sites: 0. Customers affected (estimate): 2100. Minutes since start: 84. Workaround available: false.",
+    "questions": {
+      "severity": {
+        "type": "score",
+        "instructions": "How severe is this incident?",
+        "criteria": [
+          "Minor: cosmetic or isolated, with no customer or operations impact.",
+          "Moderate: limited impact, a workaround exists or few customers are affected.",
+          "Major: significant impact on several sites or many customers, with no easy workaround.",
+          "Critical: operations are stopped or a core service is down for most customers."
+        ]
+      },
+      "page_oncall": {
+        "type": "noul",
+        "instructions": "Should the on-call engineer be paged now?",
+        "criteria": {
+          "true": "Page now: the impact is large or growing and cannot wait until working hours.",
+          "false": "No page needed: the impact is small, a fallback covers it, or the right people are already working on it."
+        }
+      }
+    }
+  },
+  "fixtures": [],
+  "evaluation": {
+    "datasetId": "incident-severity",
+    "stateMode": "template",
+    "stateTemplate": "Source: {{source}}. System: {{system}}.\nTitle: {{title}}\nDescription: {{description}}\nAffected sites: {{affected_sites}}. Customers affected (estimate): {{customers_affected_estimate}}. Minutes since start: {{minutes_since_start}}. Workaround available: {{workaround_available}}.",
+    "stateFields": [],
+    "questions": {
+      "severity": {
+        "type": "score",
+        "instructions": "How severe is this incident?",
+        "criteria": [
+          "Minor: cosmetic or isolated, with no customer or operations impact.",
+          "Moderate: limited impact, a workaround exists or few customers are affected.",
+          "Major: significant impact on several sites or many customers, with no easy workaround.",
+          "Critical: operations are stopped or a core service is down for most customers."
+        ]
+      },
+      "page_oncall": {
+        "type": "noul",
+        "instructions": "Should the on-call engineer be paged now?",
+        "criteria": {
+          "true": "Page now: the impact is large or growing and cannot wait until working hours.",
+          "false": "No page needed: the impact is small, a fallback covers it, or the right people are already working on it."
+        }
+      }
+    },
+    "targets": [
+      {
+        "kind": "ordinal",
+        "question": "severity",
+        "labelColumn": "severity"
+      },
+      {
+        "kind": "binary",
+        "question": "page_oncall",
+        "labelColumn": "page_oncall",
+        "positive": true
+      }
+    ],
+    "sliceColumns": ["segment", "region", "difficulty", "lang"],
+    "idColumn": "incident_id"
+  }
+}

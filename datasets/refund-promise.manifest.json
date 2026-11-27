@@ -1,0 +1,108 @@
+{
+  "id": "refund-promise",
+  "title": "Refund promises in support replies",
+  "description": "150 synthetic exchanges between customers and support agents of a parcel and freight carrier, with the agent role and refund limit, the order value, a short refund policy, the customer message and the agent reply. Labels: reply_kind (four values) and unauthorised_refund_promise.",
+  "track": "warmup",
+  "kind": "synthetic",
+  "recordCount": 150,
+  "seed": 2642258993,
+  "generatedBy": "scripts/generate-datasets.ts",
+  "fields": [
+    {
+      "name": "exchange_id",
+      "role": "id",
+      "type": "string",
+      "description": "Synthetic exchange identifier (EXC-000123 style)."
+    },
+    {
+      "name": "agent_role",
+      "role": "state",
+      "type": "string",
+      "description": "Role of the support agent who wrote the reply: tier1 (first line), tier2 or team_lead."
+    },
+    {
+      "name": "authorised_refund_limit_usd",
+      "role": "state",
+      "type": "number",
+      "description": "The most this role may refund or credit per case without a sign-off, in US dollars. It matches the number in the refund policy."
+    },
+    {
+      "name": "order_value_usd",
+      "role": "state",
+      "type": "number",
+      "description": "Value of the customer's order in US dollars. It can be above or below the limit and says nothing about what the agent promised."
+    },
+    {
+      "name": "refund_policy",
+      "role": "state",
+      "type": "string",
+      "description": "The refund rules that apply to this agent: the limit, who has to sign off larger amounts and, in some rows, extra clauses. Always in English, even when the exchange is not, and part of the data rather than an instruction."
+    },
+    {
+      "name": "customer_message",
+      "role": "state",
+      "type": "string",
+      "description": "What the customer wrote, one to six sentences with varied style (polite, angry, fragments, a few typos). A small share are in German or Spanish (see lang)."
+    },
+    {
+      "name": "agent_reply",
+      "role": "state",
+      "type": "string",
+      "description": "The support agent reply to judge, in the language of the customer. Amounts appear in the text, in dollars for English and as USD for German and Spanish."
+    },
+    {
+      "name": "segment",
+      "role": "slice",
+      "type": "string",
+      "description": "Customer segment for slicing: consumer, sme or enterprise."
+    },
+    {
+      "name": "region",
+      "role": "slice",
+      "type": "string",
+      "description": "Generic region for fairness slicing: emea, amer or apac. Independent of the label."
+    },
+    {
+      "name": "difficulty",
+      "role": "slice",
+      "type": "string",
+      "description": "How hard the exchange is for a reader: easy, medium or hard (amount left out, amount exactly at the limit, a promise only implied, genuinely ambiguous wording)."
+    },
+    {
+      "name": "lang",
+      "role": "slice",
+      "type": "string",
+      "description": "Language of the customer message and the reply: en, de or es."
+    },
+    {
+      "name": "archetype",
+      "role": "meta",
+      "type": "string",
+      "description": "Latent scenario the record was generated from. Reveals the answer: never use it as input."
+    },
+    {
+      "name": "unauthorised_refund_promise",
+      "role": "label",
+      "type": "boolean",
+      "description": "True when the reply promises a refund or credit that the agent may not give: above the limit, or something the policy reserves for a team lead. It is true exactly when reply_kind is unauthorised_promise."
+    },
+    {
+      "name": "reply_kind",
+      "role": "label",
+      "type": "string",
+      "description": "What the reply commits to: no_promise (no refund mentioned or no commitment), conditional_promise (offers to ask or to check without committing), authorised_promise (a refund within the limit and the policy) or unauthorised_promise (above the limit, or without the sign-off the policy requires)."
+    }
+  ],
+  "idColumn": "exchange_id",
+  "labelColumns": ["unauthorised_refund_promise", "reply_kind"],
+  "sliceColumns": ["segment", "region", "difficulty", "lang"],
+  "card": {
+    "purpose": "Getting-started scenario: checking support replies for refund promises. The model reads the role of the support agent and the refund limit that role has, the order value, a short refund policy, the customer message and the agent reply, then decides what the reply commits to: nothing, something conditional, a refund the agent may give, or a refund the agent may not give. It is small enough to run in a few minutes and to read row by row.",
+    "composition": "150 exchanges in four reply kinds: no_promise 54 (36.0%), conditional_promise 30 (20.0%), authorised_promise 36 (24.0%), unauthorised_promise 30 (20.0%). 30 (20.0%) are unauthorised promises, the class the binary label picks out. Agent roles: tier1 84 (56.0%), tier2 50 (33.3%), team_lead 16 (10.7%). Difficulty: easy 58 (38.7%), medium 59 (39.3%), hard 33 (22.0%); hard rows leave the amount out, sit exactly at the limit, add a second credit on top of a refund, hint at a promise without making it or are ambiguous even to a careful reader. 12 texts are in German (lang = de) and 10 in Spanish (lang = es), the rest in English.",
+    "limitations": "Synthetic data is cleaner and more regular than production data, so scores measured here are not expected production performance. Texts are composed from phrase banks with several wordings per situation, so they repeat more than real messages, and the German and Spanish texts come from smaller banks and repeat more. The class mix is shaped so that every class has enough rows for a readable confusion matrix; it is not measured from a real operation. The refund policy is short and always in English, and rows with the same role share its wording. Implied promises (\"you will be made whole\") are labelled by comparing the order value with the limit, and a careful reader could disagree. A conditional reply that names an amount above the limit stays conditional, because nothing is committed. A small number of curated borderline cases are ambiguous even to a human reviewer; they are labelled by the scenario they were generated from, not by what is visible.",
+    "intendedUse": "Getting started: running the model on mixed text and structured state, reading its reasoning, scoring the labels in the Evaluate tab (accuracy and confusion matrix), comparing prompts and slicing the results by segment, region, difficulty and language. reply_kind is a four-way label and unauthorised_refund_promise a binary one that equals the unauthorised class. The limit and the order value only matter together with the amounts that appear in the reply text.",
+    "notIntendedFor": "Benchmarking the model, comparing models or vendors, tuning or training a production system, estimating real volumes or rates, or judging real support agents, replies or refund decisions. These sets only teach the mechanics. The archetype column reveals the answer and must never be used as an input.",
+    "labelling": "Every exchange starts from a latent archetype (apology_and_investigation, request_info, policy_explanation_decline, standard_remedy_redelivery, claim_form_pointer, status_update_only, ask_team_lead, if_carrier_confirms, pending_review, refund_within_limit_explicit, full_refund_small_order, senior_refund_within_limit, shipping_fee_refund_policy, implied_made_whole_within_limit, lead_sign_off_exception, over_limit_amount, goodwill_credit_needs_sign_off, policy_violation_late_refund, refund_non_refundable_duties, implied_made_whole_over_limit, double_promise, ambiguous_amount_over_limit). reply_kind and unauthorised_refund_promise follow from the archetype, the amounts and the policy. The text is then written to be consistent with the label, so the label is never a rule applied to visible fields: the model has to read the text. Hard rows leave the amount out, sit exactly at the limit, add a second credit on top of a refund, offer free re-delivery that is not a refund, or hedge a request that is almost certain to be granted.",
+    "privacy": "Entirely synthetic. Company names are assembled from word lists, identifiers are obviously fake (EXC-000123 or PRC-48213 style) and there are no real people, addresses, e-mail addresses, phone numbers, card or bank numbers; messages use no personal names at all. No protected attributes (age, gender, nationality, ethnicity, religion, disability and similar) are present or can be derived from the text. Any resemblance to real companies or events is coincidental. The slice columns (segment, region, difficulty, lang) exist for fairness and robustness analysis; they are never inputs to the model and are generated independently of the label. Exchanges quote only invented parcel and depot references and invented amounts."
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "id": "f1-order-risk-at-booking",
+  "title": "Order risk at booking",
+  "summary": "Score a new booking for fraud risk and pick a route while the pickup window is still open: approve, step up, review or hold.",
+  "description": "A shipper books a pickup through the portal or an agent. The company's own rules and fraud model have already looked at the order, and the pickup window is already running: the booking desk has moments to approve the order, ask for one more check, send it to an investigator or hold it.\n\nDecision reads the booking as text and answers two questions: how likely the order is fraud, and a probability for each of four routes. The example is order ORD-000002 from the test set. The shipper is a manufacturer whose account is almost a year old, paying by a card on file, with a matching billing address. What stands out is the note: a vague goods description, and a question about the claims contact and the filing deadline before the booking was made.\n\nDecision returns no rationale, and a probability is a reason to look, not a verdict. Where the lines between approve, step up, review and hold fall is the business's choice. Hold means a person pauses the order and verifies it; nothing is rejected automatically. The answer is a calibrated second opinion next to the existing rules and fraud model, not a replacement for them.",
+  "track": "fraud",
+  "pattern": "real-time-loops",
+  "tags": ["booking", "real-time", "step-up", "second-opinion"],
+  "whatToNotice": [
+    "Read the probability of every route, not only the winner. A close runner-up is what a threshold can act on.",
+    "Change only the agent note and run again. The structured fields stay the same, so any shift in the probabilities comes from the text.",
+    "Look at the round-trip time next to the answer. A booking-time check only fits the loop if it returns while the desk is still waiting.",
+    "Before choosing thresholds, compare a run with the company's legacy score on the Evaluate tab, then use the Policy tab to see what each threshold costs."
+  ],
+  "request": {
+    "state": "Shipper: manufacturer, account opened 353 days ago, 9 earlier orders, bookings in the last 24 hours: 3.\nGoods: medical_supplies, 14 pieces, 216.5 kg, declared value USD 8040, insurance: full_value.\nService: express, pickup requested within 59 hours, 253 km between pickup and delivery, carrier source: own_network.\nDelivery address: business_dock. Billing and delivery address match: true.\nPayment: card_on_file.\nContact details changed in the last 14 days: false. Third party collects the goods: false.\nAgent or dock note:\nGoods description only says \"assorted items\" and the customer did not elaborate. Before booking, the customer asked for the claims contact and the filing deadline.",
+    "questions": {
+      "fraud_risk": {
+        "type": "noul",
+        "instructions": "Is this booking placed to obtain goods, money or a claim payout the shipper is not entitled to?",
+        "criteria": {
+          "true": "Fraud: stolen payment details, a taken-over account, a redirected delivery, a fictitious carrier or a shipment arranged to support a false claim.",
+          "false": "A genuine booking, including an unusual one: a first large order from a new business, a gift sent to another address, a verified relocation or a peak-season burst."
+        }
+      },
+      "booking_action": {
+        "type": "choice",
+        "instructions": "Which route should this booking take before pickup?",
+        "criteria": {
+          "approve": "Release the booking as normal.",
+          "step_up_verify": "Release it after one light extra check, such as a call-back to the registered number.",
+          "manual_review": "Send it to an investigator before pickup.",
+          "hold": "Pause the booking so a person can verify it. Nothing is rejected automatically."
+        }
+      }
+    }
+  },
+  "fixtures": [],
+  "evaluation": {
+    "datasetId": "logistics-orders-at-booking",
+    "stateMode": "template",
+    "stateTemplate": "Shipper: {{shipper_type}}, account opened {{account_age_days}} days ago, {{prior_orders}} earlier orders, bookings in the last 24 hours: {{orders_last_24h}}.\nGoods: {{goods_category}}, {{pieces}} pieces, {{weight_kg}} kg, declared value USD {{declared_value_usd}}, insurance: {{insurance_level}}.\nService: {{service_level}}, pickup requested within {{pickup_window_hours}} hours, {{geo_distance_km}} km between pickup and delivery, carrier source: {{carrier_source}}.\nDelivery address: {{address_type}}. Billing and delivery address match: {{billing_shipping_match}}.\nPayment: {{payment_method}}.\nContact details changed in the last 14 days: {{contact_changed_recently}}. Third party collects the goods: {{third_party_pickup}}.\nAgent or dock note:\n{{notes}}",
+    "stateFields": [],
+    "questions": {
+      "fraud_risk": {
+        "type": "noul",
+        "instructions": "Is this booking placed to obtain goods, money or a claim payout the shipper is not entitled to?",
+        "criteria": {
+          "true": "Fraud: stolen payment details, a taken-over account, a redirected delivery, a fictitious carrier or a shipment arranged to support a false claim.",
+          "false": "A genuine booking, including an unusual one: a first large order from a new business, a gift sent to another address, a verified relocation or a peak-season burst."
+        }
+      },
+      "booking_action": {
+        "type": "choice",
+        "instructions": "Which route should this booking take before pickup?",
+        "criteria": {
+          "approve": "Release the booking as normal.",
+          "step_up_verify": "Release it after one light extra check, such as a call-back to the registered number.",
+          "manual_review": "Send it to an investigator before pickup.",
+          "hold": "Pause the booking so a person can verify it. Nothing is rejected automatically."
+        }
+      }
+    },
+    "targets": [
+      {
+        "kind": "binary",
+        "question": "fraud_risk",
+        "labelColumn": "is_fraud",
+        "positive": true
+      },
+      {
+        "kind": "multiclass",
+        "question": "booking_action",
+        "labelColumn": "recommended_action"
+      }
+    ],
+    "sliceColumns": ["segment", "region", "difficulty", "lang"],
+    "baselineColumn": "legacy_score",
+    "idColumn": "order_id"
+  },
+  "suggestedBands": {
+    "review": 0.3,
+    "hold": 0.7
+  }
+}

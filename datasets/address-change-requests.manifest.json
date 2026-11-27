@@ -1,0 +1,141 @@
+{
+  "id": "address-change-requests",
+  "title": "Address change requests",
+  "description": "160 synthetic post-booking requests to change a delivery address, with request metadata and the request text. Labels: is_fraud and recommended_action (allow, verify, hold).",
+  "track": "fraud",
+  "kind": "synthetic",
+  "recordCount": 160,
+  "seed": 1523435097,
+  "generatedBy": "scripts/generate-datasets.ts",
+  "prevalenceNote": "Positives are enriched to 30.0% (48 of 160) so there are enough of them to measure; the realistic rate for this kind of event is closer to 1.0%. Re-weight results to a realistic base rate before judging precision or alert volume.",
+  "suggestedBaseRate": 0.01,
+  "fields": [
+    {
+      "name": "request_id",
+      "role": "id",
+      "type": "string",
+      "description": "Synthetic request identifier (ADR-000123 style)."
+    },
+    {
+      "name": "request_channel",
+      "role": "state",
+      "type": "string",
+      "description": "Channel the change came in on: web_portal, email, phone, chat or driver_app."
+    },
+    {
+      "name": "minutes_since_booking",
+      "role": "state",
+      "type": "number",
+      "description": "Minutes between the booking and this request."
+    },
+    {
+      "name": "shipment_status",
+      "role": "state",
+      "type": "string",
+      "description": "Where the shipment is: booked, picked_up, in_transit, out_for_delivery or delivery_attempted."
+    },
+    {
+      "name": "requester_role",
+      "role": "state",
+      "type": "string",
+      "description": "Who the requester claims to be: shipper, consignee or unknown (not matched to the booking)."
+    },
+    {
+      "name": "identity_verified",
+      "role": "state",
+      "type": "boolean",
+      "description": "True when the requester passed the automated identity check (authenticated login, callback match or knowledge check)."
+    },
+    {
+      "name": "new_address_type",
+      "role": "state",
+      "type": "string",
+      "description": "Type of the requested address: business_dock, residence, parcel_locker, freight_forwarder, storage_unit or hotel."
+    },
+    {
+      "name": "distance_km_from_original",
+      "role": "state",
+      "type": "number",
+      "description": "Distance between the original and the requested delivery address in kilometres."
+    },
+    {
+      "name": "shipment_value_usd",
+      "role": "state",
+      "type": "number",
+      "description": "Declared value of the shipment in USD."
+    },
+    {
+      "name": "prior_address_changes",
+      "role": "state",
+      "type": "number",
+      "description": "Address changes already made on this account in the last 90 days."
+    },
+    {
+      "name": "request_text",
+      "role": "state",
+      "type": "string",
+      "description": "The request as logged, one to three sentences: the ask, the stated reason and any verification remarks."
+    },
+    {
+      "name": "segment",
+      "role": "slice",
+      "type": "string",
+      "description": "Customer segment: enterprise, sme or consumer."
+    },
+    {
+      "name": "region",
+      "role": "slice",
+      "type": "string",
+      "description": "Generic region: emea, amer or apac. Independent of the label."
+    },
+    {
+      "name": "difficulty",
+      "role": "slice",
+      "type": "string",
+      "description": "easy, medium or hard. Hard fraud is stealthy; hard legitimate requests look suspicious until the text explains them."
+    },
+    {
+      "name": "lang",
+      "role": "slice",
+      "type": "string",
+      "description": "Language of the request text; always en in this set."
+    },
+    {
+      "name": "legacy_score",
+      "role": "baseline",
+      "type": "number",
+      "description": "Simulated legacy engine score in 0..1 (higher is more suspicious). It sees structured fields only, not the text."
+    },
+    {
+      "name": "archetype",
+      "role": "meta",
+      "type": "string",
+      "description": "Latent scenario the record was generated from. It reveals the answer; never use it as an input."
+    },
+    {
+      "name": "is_fraud",
+      "role": "label",
+      "type": "boolean",
+      "description": "True when the request is an attempt to divert the shipment."
+    },
+    {
+      "name": "recommended_action",
+      "role": "label",
+      "type": "string",
+      "description": "What a careful reviewer would do: allow, verify (confirm with the account holder first) or hold (stop the change)."
+    }
+  ],
+  "idColumn": "request_id",
+  "labelColumns": ["is_fraud", "recommended_action"],
+  "sliceColumns": ["segment", "region", "difficulty", "lang"],
+  "baselineColumn": "legacy_score",
+  "card": {
+    "purpose": "Test whether a decision model can tell a genuine change of delivery address from a diversion attempt, using request metadata and the free-text request, and compare it with a simulated rules engine. Redirecting a shipment after booking is one of the most common ways stolen goods are diverted.",
+    "composition": "160 requests: 48 fraudulent (30.0%) and 112 legitimate. Recommended actions: allow 88 (55.0%), verify 41 (25.6%), hold 31 (19.4%). 11 of the fraudulent and 21 of the legitimate requests are hard (stealthy small changes, or legitimate requests such as an urgent forwarder redirect that look suspicious until the text explains them). Each row has 9 structured features and a one to three sentence request text, all in English.",
+    "limitations": "Synthetic data is cleaner and more regular than production data, so numbers measured here are not expected production performance. Notes are built from phrase banks with several wordings per topic, so wording is more repetitive than real notes. Positives are enriched to 30.0% (48 of 160) so there are enough of them to measure; the realistic rate for this kind of event is closer to 1.0%. Re-weight results to a realistic base rate before judging precision or alert volume. The lang slice is constant (en) here. A small number of curated borderline cases are ambiguous even to a human reviewer; they are labelled by the scenario they were generated from, not by what is visible.",
+    "intendedUse": "Binary (is_fraud) and multiclass (recommended_action) evaluations on mixed structured and free-text state; comparing against the simulated legacy_score; checking calibration and thresholds on a verify-first workflow; slicing by segment, region and difficulty.",
+    "notIntendedFor": "Training or tuning production fraud systems, estimating real diversion rates, benchmarking a real engine, or deciding anything about real customers or shipments. The archetype column reveals the answer and must never be used as an input.",
+    "labelling": "Every record starts from a latent scenario (legitimate: consignee_moved, typo_correction, business_relocation, absent_redirect_to_locker, gift_recipient_provided, urgent_forwarder_verified, ambiguous_legit; fraudulent: consignee_impersonation_diversion, takeover_redirect, forwarder_redirect, stealth_small_change, ambiguous_fraud). Features and the request text are generated from the scenario with noise, so labels are never a rule applied to visible fields. recommended_action is drawn from scenario- and difficulty-specific odds: fraud is never allowed and legitimate requests are never held, but hard cases mostly end up as verify. The legacy_score column simulates an existing rules or ML engine: a noisy function of a few rule-like visible features. It is reasonable overall, weak on stealthy fraud and prone to false alarms on legitimate but unusual orders. It is simulated and is not the real engine of any customer; use it only as a comparison baseline.",
+    "privacy": "Entirely synthetic. Company names are assembled from word lists, identifiers are obviously fake (ORD-000123 style) and there are no real people, addresses, e-mail addresses, phone numbers, card or bank numbers. No protected attributes (age, gender, nationality, ethnicity, religion, disability and similar) are present or can be derived from the text. Any resemblance to real companies or events is coincidental. The slice columns (segment, region, difficulty, lang) exist for fairness and robustness analysis; they are never inputs to the model and are generated independently of the label."
+  }
+}

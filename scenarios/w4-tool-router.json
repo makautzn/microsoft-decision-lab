@@ -1,0 +1,64 @@
+{
+  "id": "w4-tool-router",
+  "title": "Tool router",
+  "summary": "Pick the tool an assistant should call for a customer message, or none, or ask a question when it is unclear.",
+  "description": "A customer assistant can call tools: look up a shipment, get a quote, schedule a pickup, change a delivery, or file a claim. Calling the wrong tool wastes a step and can change something the customer did not ask to change. Calling no tool is often right, for a greeting or a thank-you, or for a request no tool can handle.\n\nDecision picks the tool before anything runs. The state holds the customer message, the channel, whether a tracking number is known, whether the customer is signed in, and what has been said so far. One choice question comes back with a probability for every tool, plus none, plus an explicit option for a message that is too unclear to act on. The example is request REQ-000011 from the test set: a caller on the voice channel, not signed in, says 'ok could he come after six instead', after the assistant has said that the parcel is out for delivery.\n\nThis is a warm-up for choosing between options. The probabilities of all options add up, so a close second place tells you the assistant is not sure and should ask. Decision returns no rationale, and the confidence needed before a tool runs unattended is the business's choice.",
+  "track": "warmup",
+  "pattern": "route-work",
+  "tags": ["routing", "tools", "choice", "abstain"],
+  "whatToNotice": [
+    "Compare the probabilities of all seven options. The message on its own is short and vague, so a close second place is a sign that the assistant should ask a question first.",
+    "Delete the conversation so far and run again. Nothing then says who 'he' is or what 'after six' refers to, so see which options gain probability.",
+    "A tool that changes something, such as change_delivery, deserves a higher confidence than a lookup. The threshold for each tool is a business choice."
+  ],
+  "request": {
+    "state": "Channel: voice. Signed in: false. Tracking number available: true.\nConversation so far: Earlier the customer wanted an update on TRK-57989. The assistant said that it is out for delivery and should arrive this afternoon.\nCustomer message: ok could he come after six instead",
+    "questions": {
+      "tool": {
+        "type": "choice",
+        "instructions": "Which tool should the assistant call next? Judge the customer's main request: the first one, or the one they stress.",
+        "criteria": {
+          "track_shipment": "Look up the status or location of an existing shipment.",
+          "get_quote": "Price a new shipment.",
+          "schedule_pickup": "Book a collection: a pickup for new goods, a return, or a recurring pickup.",
+          "change_delivery": "Change where, when or how an existing shipment is delivered.",
+          "file_claim": "Open a claim for lost or damaged goods.",
+          "none": "No tool applies: thanks, a general question such as depot hours or account help, or a request no tool covers, such as a cancellation, a document copy or a callback.",
+          "cannot_tell": "The message is too unclear to act on. Ask the customer a question first."
+        }
+      }
+    }
+  },
+  "fixtures": [],
+  "evaluation": {
+    "datasetId": "tool-router",
+    "stateMode": "template",
+    "stateTemplate": "Channel: {{channel}}. Signed in: {{signed_in}}. Tracking number available: {{has_tracking_number}}.\nConversation so far: {{conversation_so_far}}\nCustomer message: {{user_message}}",
+    "stateFields": [],
+    "questions": {
+      "tool": {
+        "type": "choice",
+        "instructions": "Which tool should the assistant call next? Judge the customer's main request: the first one, or the one they stress.",
+        "criteria": {
+          "track_shipment": "Look up the status or location of an existing shipment.",
+          "get_quote": "Price a new shipment.",
+          "schedule_pickup": "Book a collection: a pickup for new goods, a return, or a recurring pickup.",
+          "change_delivery": "Change where, when or how an existing shipment is delivered.",
+          "file_claim": "Open a claim for lost or damaged goods.",
+          "none": "No tool applies: thanks, a general question such as depot hours or account help, or a request no tool covers, such as a cancellation, a document copy or a callback.",
+          "cannot_tell": "The message is too unclear to act on. Ask the customer a question first."
+        }
+      }
+    },
+    "targets": [
+      {
+        "kind": "multiclass",
+        "question": "tool",
+        "labelColumn": "tool",
+        "abstain": "cannot_tell"
+      }
+    ],
+    "sliceColumns": ["segment", "region", "difficulty", "lang"],
+    "idColumn": "request_id"
+  }
+}

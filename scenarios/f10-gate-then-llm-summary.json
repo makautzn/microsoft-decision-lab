@@ -1,0 +1,84 @@
+{
+  "id": "f10-gate-then-llm-summary",
+  "title": "Gate, then LLM summary",
+  "summary": "Use Decision as the cheap gate that picks the orders needing an investigator; a language model summarises only those.",
+  "description": "Investigators lose time reading raw bookings. A language model can write a clear case summary for each order, but running it on every booking is slow and expensive, and most bookings are fine. The better arrangement puts a fast, cheap check in front of it.\n\nDecision is that check. It answers whether the order needs an investigator and which route it should take, with a probability for each. Only the orders that pass the gate go on to the language model, which writes the summary for the investigator. The order matters because Decision returns no rationale: it says where to look, and the language model says what to read. The example is order ORD-000164 from the test set: a broker account about a month old, four bookings in a day, a load given to a carrier that answered the posting within minutes, and the goods collected by a third party.\n\nThe Pipeline tab chains the gate and shows how long each stage takes, and the Hybrid tab compares the combination with a generative model on its own. The gate decides who gets a summary and an investigator's time. A person decides what happens to the order, and the thresholds are the business's choice.",
+  "track": "fraud",
+  "pattern": "route-work",
+  "tags": ["gate", "llm", "cost", "latency"],
+  "whatToNotice": [
+    "Read needs_investigator and route together. They are two views of one decision, and a disagreement between them is worth a look.",
+    "Think about what the gate saves. An order that stops at the gate never reaches the language model, so cost and latency fall with the share of orders that stop there.",
+    "Decision gives no explanation. The summary has to come from the second step, which is why the language model comes second."
+  ],
+  "request": {
+    "state": "Shipper: freight_broker, account opened 33 days ago, 8 earlier orders, bookings in the last 24 hours: 4.\nGoods: industrial_parts, 20 pieces, 756.7 kg, declared value USD 14350, insurance: full_value.\nService: express, pickup requested within 13 hours, 546 km between pickup and delivery, carrier source: spot_carrier.\nDelivery address: freight_forwarder. Billing and delivery address match: true.\nPayment: bank_transfer.\nContact details changed in the last 14 days: false. Third party collects the goods: true.\nAgent or dock note:\nLoading on Wednesday, driver to check in at the gate. Load given to a carrier that responded to the posting within minutes.",
+    "questions": {
+      "needs_investigator": {
+        "type": "noul",
+        "instructions": "Is this order likely fraud, so that an investigator should read the case before it is released?",
+        "criteria": {
+          "true": "Likely fraud: stolen payment details, a taken-over account, a redirected delivery, a fictitious carrier or a shipment arranged to support a false claim.",
+          "false": "Probably genuine, including an unusual booking that a light check can clear."
+        }
+      },
+      "route": {
+        "type": "choice",
+        "instructions": "Which route should this order take?",
+        "criteria": {
+          "approve": "Release the order as normal.",
+          "step_up_verify": "Release it after one light extra check, such as a call-back to the registered number.",
+          "manual_review": "Send it to an investigator before pickup.",
+          "hold": "Pause the order so a person can verify it. Nothing is rejected automatically."
+        }
+      }
+    }
+  },
+  "fixtures": [],
+  "evaluation": {
+    "datasetId": "logistics-orders-at-booking",
+    "stateMode": "template",
+    "stateTemplate": "Shipper: {{shipper_type}}, account opened {{account_age_days}} days ago, {{prior_orders}} earlier orders, bookings in the last 24 hours: {{orders_last_24h}}.\nGoods: {{goods_category}}, {{pieces}} pieces, {{weight_kg}} kg, declared value USD {{declared_value_usd}}, insurance: {{insurance_level}}.\nService: {{service_level}}, pickup requested within {{pickup_window_hours}} hours, {{geo_distance_km}} km between pickup and delivery, carrier source: {{carrier_source}}.\nDelivery address: {{address_type}}. Billing and delivery address match: {{billing_shipping_match}}.\nPayment: {{payment_method}}.\nContact details changed in the last 14 days: {{contact_changed_recently}}. Third party collects the goods: {{third_party_pickup}}.\nAgent or dock note:\n{{notes}}",
+    "stateFields": [],
+    "questions": {
+      "needs_investigator": {
+        "type": "noul",
+        "instructions": "Is this order likely fraud, so that an investigator should read the case before it is released?",
+        "criteria": {
+          "true": "Likely fraud: stolen payment details, a taken-over account, a redirected delivery, a fictitious carrier or a shipment arranged to support a false claim.",
+          "false": "Probably genuine, including an unusual booking that a light check can clear."
+        }
+      },
+      "route": {
+        "type": "choice",
+        "instructions": "Which route should this order take?",
+        "criteria": {
+          "approve": "Release the order as normal.",
+          "step_up_verify": "Release it after one light extra check, such as a call-back to the registered number.",
+          "manual_review": "Send it to an investigator before pickup.",
+          "hold": "Pause the order so a person can verify it. Nothing is rejected automatically."
+        }
+      }
+    },
+    "targets": [
+      {
+        "kind": "binary",
+        "question": "needs_investigator",
+        "labelColumn": "is_fraud",
+        "positive": true
+      },
+      {
+        "kind": "multiclass",
+        "question": "route",
+        "labelColumn": "recommended_action"
+      }
+    ],
+    "sliceColumns": ["segment", "region", "difficulty", "lang"],
+    "baselineColumn": "legacy_score",
+    "idColumn": "order_id"
+  },
+  "suggestedBands": {
+    "review": 0.3,
+    "hold": 0.7
+  }
+}

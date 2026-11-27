@@ -1,0 +1,64 @@
+{
+  "id": "f8-investigation-queue-priority",
+  "title": "Investigation queue priority",
+  "summary": "Rank bookings by how urgently an investigator should look, so scarce review hours go to the orders that matter most.",
+  "description": "The investigation team can look at only a fraction of the orders that rules and models flag, and the pickup window keeps running while an order waits. A first-in, first-out queue spends the first hours on whatever arrived first. What the team needs is an order of work: who is looked at first, and who can wait.\n\nDecision reads each booking and answers one question on a four-level scale: routine, soon, high or urgent. The levels are ordered, so they can sort the queue, and the probabilities say how sure the ranking is. The example is order ORD-000094 from the test set: a long-standing broker account, a USD 27,910 shipment to a residence, the registered e-mail replaced a few hours before the order was placed, and a pickup due in 14 hours.\n\nThe level is a place in the queue, not a verdict. An urgent order still goes to an investigator who decides, and nothing is blocked because of its rank. Decision returns no rationale, and the hours the team has decide where the cut-off falls, which is the business's choice.",
+  "track": "fraud",
+  "pattern": "curate-context",
+  "tags": ["queue", "prioritisation", "ordinal", "investigators"],
+  "whatToNotice": [
+    "Look at the spread over the four levels, not only the top one. An order split between high and urgent belongs ahead of one that is clearly high.",
+    "Change the pickup window and run again to see whether the urgency reads the clock.",
+    "On the Evaluate tab, check how many of the real fraud orders land among the first orders in the queue. That is the figure that matters when review hours are scarce."
+  ],
+  "request": {
+    "state": "Shipper: freight_broker, account opened 1727 days ago, 35 earlier orders, bookings in the last 24 hours: 1.\nGoods: sporting_goods, 242 pieces, 2514.8 kg, declared value USD 27910, insurance: none.\nService: standard, pickup requested within 14 hours, 6125 km between pickup and delivery, carrier source: own_network.\nDelivery address: residence. Billing and delivery address match: false.\nPayment: bank_transfer.\nContact details changed in the last 14 days: true. Third party collects the goods: false.\nAgent or dock note:\nPhone verification not possible, the customer asked us to write instead. The registered email was replaced a few hours before the order was placed.",
+    "questions": {
+      "investigation_priority": {
+        "type": "score",
+        "instructions": "How urgently should an investigator look at this booking before pickup?",
+        "criteria": [
+          "Routine: nothing here needs an investigator.",
+          "Soon: worth a look when the queue allows.",
+          "High: likely fraud or heavy exposure. Look today.",
+          "Urgent: look before the pickup window closes."
+        ]
+      }
+    }
+  },
+  "fixtures": [],
+  "evaluation": {
+    "datasetId": "logistics-orders-at-booking",
+    "stateMode": "template",
+    "stateTemplate": "Shipper: {{shipper_type}}, account opened {{account_age_days}} days ago, {{prior_orders}} earlier orders, bookings in the last 24 hours: {{orders_last_24h}}.\nGoods: {{goods_category}}, {{pieces}} pieces, {{weight_kg}} kg, declared value USD {{declared_value_usd}}, insurance: {{insurance_level}}.\nService: {{service_level}}, pickup requested within {{pickup_window_hours}} hours, {{geo_distance_km}} km between pickup and delivery, carrier source: {{carrier_source}}.\nDelivery address: {{address_type}}. Billing and delivery address match: {{billing_shipping_match}}.\nPayment: {{payment_method}}.\nContact details changed in the last 14 days: {{contact_changed_recently}}. Third party collects the goods: {{third_party_pickup}}.\nAgent or dock note:\n{{notes}}",
+    "stateFields": [],
+    "questions": {
+      "investigation_priority": {
+        "type": "score",
+        "instructions": "How urgently should an investigator look at this booking before pickup?",
+        "criteria": [
+          "Routine: nothing here needs an investigator.",
+          "Soon: worth a look when the queue allows.",
+          "High: likely fraud or heavy exposure. Look today.",
+          "Urgent: look before the pickup window closes."
+        ]
+      }
+    },
+    "targets": [
+      {
+        "kind": "ordinal",
+        "question": "investigation_priority",
+        "labelColumn": "risk_level"
+      },
+      {
+        "kind": "binary",
+        "question": "investigation_priority",
+        "labelColumn": "is_fraud",
+        "positive": true
+      }
+    ],
+    "sliceColumns": ["segment", "region", "difficulty", "lang"],
+    "baselineColumn": "legacy_score",
+    "idColumn": "order_id"
+  }
+}

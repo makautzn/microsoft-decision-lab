@@ -1,0 +1,79 @@
+/* The page-level reset, and the two things Fluent leaves to its content: the select width and the disclosure marker. Everything else is styled with Fluent tokens and Griffel. */
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* A select is as wide as its longest option. Let it shrink to the space it is given instead of pushing the page sideways. */
+.fui-Select,
+.fui-Select__select {
+  min-width: 0;
+}
+
+/* Measurements line up in columns: use on any number a reader will compare. */
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* One disclosure idiom for every details element: a chevron that turns when it opens, set in the same type everywhere. A component adds only what is its own (a colour, a width, a focus ring). */
+details > summary {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding-block: 4px;
+  list-style: none;
+  cursor: pointer;
+  color: var(--colorNeutralForeground1);
+  font-size: var(--fontSizeBase300);
+  font-weight: var(--fontWeightSemibold);
+  line-height: var(--lineHeightBase300);
+}
+
+details > summary::-webkit-details-marker {
+  display: none;
+}
+
+details > summary::before {
+  content: '';
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: calc((var(--lineHeightBase300) - 16px) / 2);
+  background-color: currentcolor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M5.74 3.2a.75.75 0 0 0-.04 1.06L9.23 8 5.7 11.74a.75.75 0 1 0 1.1 1.02l4-4.25a.75.75 0 0 0 0-1.02l-4-4.25a.75.75 0 0 0-1.06-.04Z'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M5.74 3.2a.75.75 0 0 0-.04 1.06L9.23 8 5.7 11.74a.75.75 0 1 0 1.1 1.02l4-4.25a.75.75 0 0 0 0-1.02l-4-4.25a.75.75 0 0 0-1.06-.04Z'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  transition: transform var(--durationFast) var(--curveEasyEase);
+}
+
+details[open] > summary::before {
+  transform: rotate(90deg);
+}
+
+/* Forced colours replace background colours, which would leave the chevron's mask empty. */
+@media (forced-colors: active) {
+  details > summary::before {
+    forced-color-adjust: none;
+    background-color: CanvasText;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}

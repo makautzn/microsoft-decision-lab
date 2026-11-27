@@ -1,0 +1,70 @@
+{
+  "id": "f2-typology-triage",
+  "title": "Fraud typology triage",
+  "summary": "Name the most likely fraud type behind a flagged booking, from stolen payment to a fictitious carrier, or say it cannot tell.",
+  "description": "Once an order is flagged, investigators spend the first minutes working out what kind of fraud they are facing. A taken-over account, a redirected delivery and a planned false claim each call for a different check and a different team, and sorting that first look across a busy day of flagged orders is slow, repetitive work.\n\nDecision reads the booking and gives a probability for each fraud type, plus none for a genuine order and cannot_tell when the evidence does not point anywhere. The example is order ORD-000165 from the test set: a long-standing wholesaler pays by bank transfer, overpays the quoted charge and asks for the difference back. Apart from a billing address that differs from the delivery address, the booking looks ordinary, but an overpayment followed by a request for the difference is a pattern investigators know well. For orders that may carry several flags at once, the one yes/no (noul) question per flag shape used in Red-flag detection fits better than a single choice.\n\nThe type is a routing hint for the investigator, not a finding. Decision returns no rationale, a person confirms the type, and nothing is blocked because of it.",
+  "track": "fraud",
+  "pattern": "triage-at-scale",
+  "tags": ["typology", "triage", "investigators", "choice"],
+  "whatToNotice": [
+    "Compare all the options, not only the top one. Two types close together mean the order deserves both checks.",
+    "Look at none and cannot_tell as well. A high none on an order that was flagged is the model disagreeing with the flag.",
+    "On the Evaluate tab the confusion matrix shows which types get mixed up."
+  ],
+  "request": {
+    "state": "Shipper: wholesaler, account opened 1302 days ago, 106 earlier orders, bookings in the last 24 hours: 1.\nGoods: building_materials, 37 pieces, 1922.9 kg, declared value USD 7400, insurance: basic.\nService: express, pickup requested within 42 hours, 1003 km between pickup and delivery, carrier source: own_network.\nDelivery address: business_dock. Billing and delivery address match: false.\nPayment: bank_transfer.\nContact details changed in the last 14 days: false. Third party collects the goods: false.\nAgent or dock note:\nNote: Customer paid more than the quoted charge and asked for the difference back. Customer service ticket REF-45181 linked to the booking.",
+    "questions": {
+      "fraud_type": {
+        "type": "choice",
+        "instructions": "Which kind of fraud, if any, is this booking most likely to be?",
+        "criteria": {
+          "none": "A genuine booking, including an unusual but legitimate one.",
+          "stolen_payment": "Paid with stolen or unauthorised card or account details.",
+          "account_takeover": "Someone else is acting through an established account whose login or contact details were just changed.",
+          "delivery_diversion": "The goods are being redirected to a place or person the real receiver does not control.",
+          "false_claim_setup": "The shipment is arranged so that a damage or loss claim can follow.",
+          "misdeclaration": "The goods, weight or value are falsely declared.",
+          "fictitious_carrier": "The carrier or broker is not what it claims to be, for example a double-brokered load.",
+          "payment_diversion": "Money is being redirected to another account, or paid out to someone who is not owed it.",
+          "stealth_low_signal": "Probably fraud, but it looks like an ordinary booking and shows almost no warning signs.",
+          "cannot_tell": "Suspicious, but the evidence does not point to a single type."
+        }
+      }
+    }
+  },
+  "fixtures": [],
+  "evaluation": {
+    "datasetId": "logistics-orders-at-booking",
+    "stateMode": "template",
+    "stateTemplate": "Shipper: {{shipper_type}}, account opened {{account_age_days}} days ago, {{prior_orders}} earlier orders, bookings in the last 24 hours: {{orders_last_24h}}.\nGoods: {{goods_category}}, {{pieces}} pieces, {{weight_kg}} kg, declared value USD {{declared_value_usd}}, insurance: {{insurance_level}}.\nService: {{service_level}}, pickup requested within {{pickup_window_hours}} hours, {{geo_distance_km}} km between pickup and delivery, carrier source: {{carrier_source}}.\nDelivery address: {{address_type}}. Billing and delivery address match: {{billing_shipping_match}}.\nPayment: {{payment_method}}.\nContact details changed in the last 14 days: {{contact_changed_recently}}. Third party collects the goods: {{third_party_pickup}}.\nAgent or dock note:\n{{notes}}",
+    "stateFields": [],
+    "questions": {
+      "fraud_type": {
+        "type": "choice",
+        "instructions": "Which kind of fraud, if any, is this booking most likely to be?",
+        "criteria": {
+          "none": "A genuine booking, including an unusual but legitimate one.",
+          "stolen_payment": "Paid with stolen or unauthorised card or account details.",
+          "account_takeover": "Someone else is acting through an established account whose login or contact details were just changed.",
+          "delivery_diversion": "The goods are being redirected to a place or person the real receiver does not control.",
+          "false_claim_setup": "The shipment is arranged so that a damage or loss claim can follow.",
+          "misdeclaration": "The goods, weight or value are falsely declared.",
+          "fictitious_carrier": "The carrier or broker is not what it claims to be, for example a double-brokered load.",
+          "payment_diversion": "Money is being redirected to another account, or paid out to someone who is not owed it.",
+          "stealth_low_signal": "Probably fraud, but it looks like an ordinary booking and shows almost no warning signs.",
+          "cannot_tell": "Suspicious, but the evidence does not point to a single type."
+        }
+      }
+    },
+    "targets": [
+      {
+        "kind": "multiclass",
+        "question": "fraud_type",
+        "labelColumn": "fraud_type",
+        "abstain": "cannot_tell"
+      }
+    ],
+    "sliceColumns": ["segment", "region", "difficulty", "lang"],
+    "idColumn": "order_id"
+  }
+}

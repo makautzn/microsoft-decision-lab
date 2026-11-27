@@ -1,0 +1,96 @@
+{
+  "id": "tool-router",
+  "title": "Customer message tool routing",
+  "description": "150 synthetic customer messages for the assistant of a parcel and freight carrier, with channel, sign-in state, tracking number availability and the conversation so far. Label: tool, one of five tools or none.",
+  "track": "warmup",
+  "kind": "synthetic",
+  "recordCount": 150,
+  "seed": 2833030169,
+  "generatedBy": "scripts/generate-datasets.ts",
+  "fields": [
+    {
+      "name": "request_id",
+      "role": "id",
+      "type": "string",
+      "description": "Synthetic request identifier (REQ-000123 style)."
+    },
+    {
+      "name": "user_message",
+      "role": "state",
+      "type": "string",
+      "description": "The customer's latest message to the assistant, one to six sentences, typed in a chat or transcribed from a call (lower case, no punctuation, filler words). Style varies: polite, angry, fragments, a few typos. A small share are in German or Spanish (see lang)."
+    },
+    {
+      "name": "channel",
+      "role": "state",
+      "type": "string",
+      "description": "How the message arrived: chat (typed) or voice (speech-to-text transcript of a call)."
+    },
+    {
+      "name": "has_tracking_number",
+      "role": "state",
+      "type": "boolean",
+      "description": "True when a tracking reference (TRK-12345 style) appears in the message or in the conversation so far. A message without one can still be about an existing shipment."
+    },
+    {
+      "name": "signed_in",
+      "role": "state",
+      "type": "boolean",
+      "description": "True when the customer is signed in to their account. It does not change which tool the message is about."
+    },
+    {
+      "name": "conversation_so_far",
+      "role": "state",
+      "type": "string",
+      "description": "Short third-person summary of the earlier conversation between the customer and the assistant. Null means this is the first message and is shown as n/a in the state text."
+    },
+    {
+      "name": "segment",
+      "role": "slice",
+      "type": "string",
+      "description": "Customer segment for slicing: consumer, sme or enterprise."
+    },
+    {
+      "name": "region",
+      "role": "slice",
+      "type": "string",
+      "description": "Generic region for fairness slicing: emea, amer or apac. Independent of the label."
+    },
+    {
+      "name": "difficulty",
+      "role": "slice",
+      "type": "string",
+      "description": "How hard the message is for a reader: easy, medium or hard (indirect wording, another tool’s vocabulary, two asks in one message, a short follow-up that depends on the conversation, genuinely ambiguous wording)."
+    },
+    {
+      "name": "lang",
+      "role": "slice",
+      "type": "string",
+      "description": "Language of the message: en, de or es."
+    },
+    {
+      "name": "archetype",
+      "role": "meta",
+      "type": "string",
+      "description": "Latent scenario the record was generated from. Reveals the answer: never use it as input."
+    },
+    {
+      "name": "tool",
+      "role": "label",
+      "type": "string",
+      "description": "The tool for the customer’s primary ask: track_shipment, get_quote, schedule_pickup, change_delivery, file_claim, or none when no tool fits (the assistant can answer by itself, or it has no tool for the request)."
+    }
+  ],
+  "idColumn": "request_id",
+  "labelColumns": ["tool"],
+  "sliceColumns": ["segment", "region", "difficulty", "lang"],
+  "card": {
+    "purpose": "Getting-started scenario: tool routing for the customer assistant of a parcel and freight carrier. The model reads the latest customer message with the channel, the sign-in state, whether a tracking number is available and a short summary of the conversation so far, and names the one tool the assistant should call for the primary ask, or none. It is small enough to run in a few minutes and to read row by row.",
+    "composition": "150 messages in six classes: track_shipment 45 (30.0%), get_quote 24 (16.0%), schedule_pickup 21 (14.0%), change_delivery 21 (14.0%), file_claim 17 (11.3%), none 22 (14.7%). 16 are multi-intent messages that ask for two things; the label is the tool for the primary ask. 23 (15.3%) come with an earlier conversation; for the rest conversation_so_far is null and shows as n/a. Channels: chat 90 (60.0%), voice 60 (40.0%). Difficulty: easy 59 (39.3%), medium 60 (40.0%), hard 31 (20.7%); hard messages are indirect, borrow another tool's vocabulary, depend on the earlier conversation or can be read two ways. 12 texts are in German (lang = de) and 10 in Spanish (lang = es), the rest in English.",
+    "limitations": "Synthetic data is cleaner and more regular than production data, so scores measured here are not expected production performance. Texts are composed from phrase banks with several wordings per situation, so they repeat more than real messages, and the German and Spanish texts come from smaller banks and repeat more. The class mix is shaped so that every class has enough rows for a readable confusion matrix; it is not measured from a real operation. The label is the tool for the primary ask. In a multi-intent message that is the ask the customer makes first or stresses. none mixes two situations: messages the assistant can answer by itself (thanks, opening hours, general policy) and messages for which no tool exists (cancelling a booking, copies of documents, help with an account, a request for a person); a real assistant would explain or hand over the second kind, and this label does not separate them. A message without a tracking number still routes to track_shipment, because choosing a tool is separate from having its inputs. Short follow-ups depend on the earlier conversation: without it the answer moves. A parcel marked as delivered but not received, a cancellation that reads like a redirect, a bare go-ahead after a quote, a bare price question and general what-if questions about delivery are ambiguous by design. A small number of curated borderline cases are ambiguous even to a human reviewer; they are labelled by the scenario they were generated from, not by what is visible.",
+    "intendedUse": "Getting started: running the model on mixed text and structured state, reading its reasoning, scoring the labels in the Evaluate tab (accuracy and confusion matrix), comparing prompts and slicing the results by segment, region, difficulty and language. tool is a multiclass label; the structured fields add context but never decide it alone. Expect the confusions to cluster between change_delivery, file_claim and track_shipment for parcels that did not arrive as expected, and between none and the other classes for general questions.",
+    "notIntendedFor": "Benchmarking the model, comparing models or vendors, tuning or training a production system, estimating real volumes or rates, or building or evaluating a real routing assistant or chatbot. These sets only teach the mechanics. The archetype column reveals the answer and must never be used as an input.",
+    "labelling": "Every message starts from a latent archetype (track_status_with_number, track_eta_question, track_no_number, track_followup_short, track_says_delivered, track_proof_of_delivery, multi_track_then_claim, quote_basic_parcel, quote_pallet_freight, quote_international_express, quote_compare_options, quote_missing_details, multi_quote_then_pickup, pickup_book_simple, pickup_recurring_business, pickup_return_item, pickup_followup_short, multi_pickup_and_quote, change_redirect_address, change_reschedule_date, change_delivery_instructions, change_followup_short, multi_change_and_track, claim_damaged, claim_lost, claim_followup_short, multi_claim_then_track, thanks_or_greeting, opening_hours_or_depot_info, capability_question, policy_general_question, cancel_request, document_request, account_help, human_or_complaint). tool follows from the archetype; has_tracking_number is computed from the final text. The text is then written to be consistent with the label, so the label is never a rule applied to visible fields: the model has to read the text. In multi-intent messages the first or stressed ask is the primary one. Hard messages put that marker in an unexpected place or let the customer correct themselves, but the label always follows it.",
+    "privacy": "Entirely synthetic. Company names are assembled from word lists, identifiers are obviously fake (REQ-000123 or TRK-48213 style) and there are no real people, addresses, e-mail addresses, phone numbers, card or bank numbers; messages use no personal names at all. No protected attributes (age, gender, nationality, ethnicity, religion, disability and similar) are present or can be derived from the text. Any resemblance to real companies or events is coincidental. The slice columns (segment, region, difficulty, lang) exist for fairness and robustness analysis; they are never inputs to the model and are generated independently of the label. Messages quote only invented tracking and invoice references."
+  }
+}

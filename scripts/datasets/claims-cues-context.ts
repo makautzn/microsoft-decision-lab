@@ -1,0 +1,136 @@
+import type { CueBank } from './text';
+
+export const CLAIM_CONTEXT_CUES = {
+  total_loss: {
+    en: [
+      'The whole consignment is unusable, so the claim is for the full invoice value.',
+      'We consider the entire load a write-off and are claiming its full value.',
+      'Nothing in the shipment can be sold, so the claim covers everything on the pallet.',
+      'None of the goods are in a condition to be used, hence the claim for the complete order.',
+      'This is a total loss for us; the full value of the goods is claimed.',
+      'The load is a write-off from our side and the claim covers all of it.',
+      'All items in the delivery are affected, so we are claiming the invoice amount in full.',
+      'We cannot use any part of this delivery and ask for the full amount to be credited.',
+    ],
+  },
+  noted_on_delivery: {
+    en: [
+      'The damage was written on the delivery receipt while the driver was on site.',
+      'Our receiving clerk noted the problem on the proof of delivery before signing.',
+      'We signed for the delivery with a remark about the damage.',
+      'The driver saw the damage at the dock and agreed to note it on the paperwork.',
+      'This was flagged on the handheld at the moment of delivery.',
+      'The exception was recorded on the receipt at the time of unloading.',
+      'We noted the condition on the delivery slip in front of the driver.',
+      'Damage was reported to the driver on the spot and written up on the receipt.',
+    ],
+  },
+  found_on_unpack: {
+    en: [
+      'The damage only became visible when we unpacked the goods.',
+      'Nothing looked wrong from the outside; we found the problem when the cartons were opened.',
+      'Concealed damage was discovered during put-away in the warehouse.',
+      'The outer packaging looked fine at the dock and the issue showed up later during inspection.',
+      'We spotted it when the goods were checked into stock the following day.',
+      'It was found when the pallet was broken down for picking.',
+      'Damage inside the cartons was discovered at unpacking, not at the dock.',
+      'The contents were checked after the driver had left and the damage was found then.',
+    ],
+  },
+  late_explained: {
+    en: [
+      'The claim is filed late because the goods sat in a closed warehouse over a public holiday.',
+      'We could only inspect the goods after our site reopened, which is why this comes in {days} days after delivery.',
+      'Reporting took a while because the consignee was away and the cartons stayed sealed until they returned.',
+      'The delay in reporting is due to a stock count that started only this week.',
+      'The goods were stored for a customer order and opened only when it was picked.',
+      'Our site had a system outage after delivery, so the check was delayed.',
+      'The pallet waited in the inbound area until our inspector was available.',
+      'The delay is down to staff changes at the receiving site; the issue was reported as soon as it was spotted.',
+    ],
+  },
+  late_unexplained: {
+    en: [
+      'Filing this claim now that we have gone through our records.',
+      'We noticed the problem some time after the delivery date.',
+      'This was picked up in a recent review of the shipment.',
+      'Raising this claim after the fact; no earlier report was made.',
+      'The issue was not reported on the day of delivery and is raised only now.',
+      'We are submitting this {days} days after the delivery date in tracking.',
+      'No report was made on the day; this claim follows a later check.',
+      'The matter was only escalated to us this week.',
+    ],
+  },
+  urgent_credit: {
+    en: [
+      'We need the credit this week to cover a replacement order for our customer.',
+      'Please process this quickly as the replacement has to go out on {weekday}.',
+      'A fast decision would help because our customer is waiting for replacement stock.',
+      'The credit is needed before month end to keep our books clean.',
+      'We would appreciate a quick turnaround; the replacement order is already in progress.',
+      'Payment is needed urgently as we have already re-ordered the goods.',
+      'Our customer is pressing for a replacement, so a prompt decision matters to us.',
+      'Kindly settle this as soon as you can; we have already shipped replacement goods at our own cost.',
+    ],
+  },
+  no_detail: {
+    en: [
+      'No further details available at this time.',
+      'We cannot add more than what is stated above.',
+      'Please refer to the claim form for specifics.',
+      'There is little more to say beyond the above.',
+      'We have no additional information at the moment.',
+      'More detail will follow if it is needed.',
+      'That is all we can provide for now.',
+      'The above is everything our receiving team recorded.',
+    ],
+  },
+  repeat_reference: {
+    en: [
+      'This is similar to an earlier claim we filed on another shipment ({ref}).',
+      'We raised a comparable case last quarter under reference {ref}.',
+      'Our records show other recent claims on this lane.',
+      'This follows an earlier claim ({ref}) on the same route.',
+      'A related claim ({ref}) was settled a few months ago.',
+      'Similar problems have come up on earlier deliveries from this depot.',
+      'See also claim {ref}, which involved the same carrier lane.',
+      'This is not the first time this lane has produced damage for us.',
+    ],
+  },
+  cooperative: {
+    en: [
+      'The goods are being kept for inspection if you want to see them.',
+      'We can arrange for a surveyor to visit the site.',
+      'Happy to provide any further paperwork on request.',
+      'The affected items have been set aside and are available for collection.',
+      'We can send more photos or the original packaging on request.',
+      'Our warehouse team can walk a surveyor through the delivery.',
+      'The goods are stored in our warehouse pending your instructions.',
+      'Please let us know if you need the pallet inspected before disposal.',
+    ],
+  },
+  corroborated: {
+    en: [
+      "The driver's handheld logged a handling incident for this pallet on the same trip.",
+      'A colleague from the receiving dock gave a written statement the same day.',
+      "The depot's own transit scan shows an exception recorded before delivery.",
+      "The consignee's site manager emailed us a confirmation of the problem on the day.",
+      "A third-party inspector's note from the dock is attached to the claim.",
+      'The driver told us another delivery on the same truck had the same kind of problem.',
+      'The depot has confirmed a handling incident on this route that day.',
+      "Our insurer's loss adjuster viewed the goods and sent a short confirmation.",
+    ],
+  },
+  neutral: {
+    en: [
+      'Reference documents are attached to the claim.',
+      'Tracking showed the shipment on schedule.',
+      'The goods were ordered under our standing contract.',
+      'Tracking shows the delivery scan on {weekday} morning.',
+      'Our receiving team works from the packing list for every inbound shipment.',
+      'The consignment was routed through {depot}.',
+      'We have shipped with the same carrier before.',
+      'The paperwork matches the order confirmation.',
+    ],
+  },
+} satisfies Record<string, CueBank>;

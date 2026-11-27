@@ -1,0 +1,83 @@
+import type { RedFlag } from './flags-model';
+
+/** One sentence per red flag that is present; every wording states the same underlying fact. */
+export const FLAG_PHRASES: Record<RedFlag, readonly string[]> = {
+  new_account: [
+    'The account was opened {ageText} ago and this is one of its first bookings.',
+    'Account is only {ageText} old, with almost no shipping history.',
+    'First-time shipper: the account was created {ageText} ago.',
+    'Newly registered account ({ageText} old) with no prior deliveries on file.',
+    'There is no booking history yet; the account was registered {ageText} ago.',
+    'The customer was onboarded recently, about {ageText} before this booking.',
+    'The profile was set up {ageText} ago and has only this order so far.',
+    'Very recent account, created {ageText} ago, with a single earlier shipment at most.',
+    'Registration is fresh ({ageText}) and the credit file is thin.',
+  ],
+  address_mismatch: [
+    'Billing address and delivery address do not match.',
+    'The delivery address differs from the billing address on the account.',
+    'Goods are to be delivered to an address that is not on file for this customer.',
+    'The ship-to location is different from the registered company address.',
+    'Delivery is requested at an address the account has not used before.',
+    'The consignee address does not line up with the billing details.',
+    'Destination is a different address than the one linked to the account.',
+    'Billing is in one city while the delivery address is in another.',
+    'The delivery point differs from anything seen in the account history.',
+  ],
+  urgent_pressure: [
+    'The requester keeps pressing for the shipment to leave today.',
+    'Customer insists on immediate dispatch and has chased the booking several times.',
+    'There is heavy time pressure from the customer, who wants collection within hours.',
+    'The requester asked twice to speed up the release instead of waiting for the usual checks.',
+    'Customer demands rush handling and says any delay will be costly for them.',
+    'The contact keeps calling to ask for the booking to be expedited.',
+    'The request is marked extremely urgent, with a deadline later today.',
+    'They want the goods picked up immediately and pushed back on the normal lead time.',
+    'The customer is pushing hard to skip the waiting period and ship straight away.',
+  ],
+  third_party_pickup: [
+    "Pickup will be done by a courier who is not on the account's authorised list.",
+    'Someone other than the account holder will collect the goods.',
+    'A third-party driver has been named for collection and the account holder will not be present.',
+    "Collection is arranged through an outside agent rather than the customer's own staff.",
+    'The consignee asked for the goods to be handed to a representative at the dock.',
+    "An external courier will pick up on the customer's behalf.",
+    'Handover is to a person who is not registered on the account.',
+    'The pickup contact is a different party from the booking contact.',
+    'Collection will be made by a nominated agent instead of the shipper.',
+  ],
+  payment_inconsistency: [
+    'The name on the payment does not match the account holder.',
+    'Payment was made with a card that differs from the one used on earlier orders.',
+    'Billing details on the card do not agree with the account details.',
+    'The payer is not the same party as the customer on the booking.',
+    'Payment was split across two different cards.',
+    'The card billing address differs from the account address and the payment needed several attempts.',
+    'Funds came from a bank account held under a different name than the account.',
+    'Payment details were changed shortly before this booking.',
+    'The payment instrument is registered in another country than the account.',
+  ],
+  unusual_routing: [
+    'The route has {stopsText}, which is more than this lane normally needs.',
+    'Routing goes via an unrelated hub before the final delivery.',
+    'The shipment is planned with {stopsText} on a lane that is usually direct.',
+    'The planned route looks roundabout compared with the direct lane.',
+    'An extra re-consignment point was added to the route.',
+    'The booking asks for a stop-over at a storage facility before delivery.',
+    'The route passes through {stopsText} between carriers.',
+    'Delivery is planned via a detour that adds days to the transit.',
+    'The itinerary includes transfers between several unrelated depots.',
+  ],
+};
+
+/** Describes the order itself; carries no flag. */
+export const CONTEXT_PHRASES: readonly string[] = [
+  '{Service} booking for {goods}, declared at {value}.',
+  'Shipment of {goods} with a declared value of {value} on {service} service.',
+  '{company} booked {service} transport of {goods} worth about {value}.',
+  'The order covers {goods}, declared at {value}, with {service} handling.',
+  'The {service} order is for {goods} (declared {value}).',
+  'Booking is for {goods} valued at {value}.',
+  '{company} is shipping {goods} on {service} service; declared value is {value}.',
+  'Order for {goods} at {value}, requested as {service}.',
+];

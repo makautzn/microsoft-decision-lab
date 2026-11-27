@@ -1,0 +1,120 @@
+{
+  "id": "incident-severity",
+  "title": "Incident severity and paging",
+  "description": "150 synthetic IT and operations incidents at a parcel and freight carrier, with source, system, title, description and four numbers or flags. Labels: severity (0 to 3) and page_oncall.",
+  "track": "warmup",
+  "kind": "synthetic",
+  "recordCount": 150,
+  "seed": 3371438751,
+  "generatedBy": "scripts/generate-datasets.ts",
+  "fields": [
+    {
+      "name": "incident_id",
+      "role": "id",
+      "type": "string",
+      "description": "Synthetic incident identifier (INC-000123 style)."
+    },
+    {
+      "name": "source",
+      "role": "state",
+      "type": "string",
+      "description": "Who raised the incident: monitoring_alert (automated and terse), ops_report (a colleague in operations) or customer_report (a customer who noticed a problem)."
+    },
+    {
+      "name": "system",
+      "role": "state",
+      "type": "string",
+      "description": "Affected system: warehouse_scanners, route_planner, tracking_api, label_printing, customer_portal or dispatch_app."
+    },
+    {
+      "name": "title",
+      "role": "state",
+      "type": "string",
+      "description": "Short subject line of the incident."
+    },
+    {
+      "name": "description",
+      "role": "state",
+      "type": "string",
+      "description": "What was reported, one to six sentences in the style of the source (terse alert, operations note or customer message). A small share are in German or Spanish (see lang)."
+    },
+    {
+      "name": "affected_sites",
+      "role": "state",
+      "type": "number",
+      "description": "Depots or sites reported as affected; 0 when only a central or customer-facing service is hit."
+    },
+    {
+      "name": "customers_affected_estimate",
+      "role": "state",
+      "type": "number",
+      "description": "Rough estimate of affected customers when the incident was reported; 0 when no customer impact is known. It is a guess and can be far off."
+    },
+    {
+      "name": "minutes_since_start",
+      "role": "state",
+      "type": "number",
+      "description": "Minutes since the problem started, as known when the incident was reported."
+    },
+    {
+      "name": "workaround_available",
+      "role": "state",
+      "type": "boolean",
+      "description": "True when staff or customers have a usable workaround when the incident is reported."
+    },
+    {
+      "name": "segment",
+      "role": "slice",
+      "type": "string",
+      "description": "Business line affected, for slicing: parcel, freight, warehousing or ecommerce."
+    },
+    {
+      "name": "region",
+      "role": "slice",
+      "type": "string",
+      "description": "Generic region for fairness slicing: emea, amer or apac. Independent of the label."
+    },
+    {
+      "name": "difficulty",
+      "role": "slice",
+      "type": "string",
+      "description": "How hard the incident is for a reader: easy, medium or hard (numbers or tone that point to another level, genuinely ambiguous wording)."
+    },
+    {
+      "name": "lang",
+      "role": "slice",
+      "type": "string",
+      "description": "Language of the title and description: en, de or es."
+    },
+    {
+      "name": "archetype",
+      "role": "meta",
+      "type": "string",
+      "description": "Latent scenario the record was generated from. Reveals the answer: never use it as input."
+    },
+    {
+      "name": "severity",
+      "role": "label",
+      "type": "number",
+      "description": "Severity level 0 to 3: 0 minor (cosmetic or isolated, no real impact), 1 moderate (limited impact, a workaround exists or few customers), 2 major (significant impact on several sites or many customers, no easy workaround), 3 critical (operations stopped or a core service down for most customers)."
+    },
+    {
+      "name": "page_oncall",
+      "role": "label",
+      "type": "boolean",
+      "description": "True when the on-call engineer should be paged now because the impact is large or growing and cannot wait until working hours. Mostly true for severity 2 and 3, with exceptions the text explains (already being handled, a fallback covers it)."
+    }
+  ],
+  "idColumn": "incident_id",
+  "labelColumns": ["severity", "page_oncall"],
+  "sliceColumns": ["segment", "region", "difficulty", "lang"],
+  "card": {
+    "purpose": "Getting-started scenario: severity triage of IT and operations incidents at a parcel and freight carrier. The model reads each incident (source, affected system, title, description, affected sites, a rough customer estimate, minutes since start and whether a workaround exists) and decides how severe it is, from minor to critical, and whether the on-call engineer must be paged now. It is small enough to run in a few minutes and to read row by row.",
+    "composition": "150 incidents. Severity: 0 (minor) 32 (21.3%), 1 (moderate) 52 (34.7%), 2 (major) 44 (29.3%), 3 (critical) 22 (14.7%). 60 (40.0%) need a page: 55 of the 66 major and critical incidents, the rest being a minor-looking problem that is growing fast. Sources: monitoring_alert 49 (32.7%), ops_report 89 (59.3%), customer_report 12 (8.0%). Systems: warehouse_scanners 36 (24.0%), route_planner 19 (12.7%), tracking_api 24 (16.0%), label_printing 19 (12.7%), customer_portal 36 (24.0%), dispatch_app 16 (10.7%). Difficulty: easy 65 (43.3%), medium 54 (36.0%), hard 31 (20.7%); hard incidents carry numbers or tone that point to another level, or are ambiguous even to a human reader. 12 texts are in German (lang = de) and 10 in Spanish (lang = es), the rest in English.",
+    "limitations": "Synthetic data is cleaner and more regular than production data, so scores measured here are not expected production performance. Texts are composed from phrase banks with several wordings per situation, so they repeat more than real messages, and the German and Spanish texts come from smaller banks and repeat more. The class mix is shaped so that every class has enough rows for a readable confusion matrix; it is not measured from a real operation. Severity follows the scenario the incident was generated from and its four criteria. Customer counts are rough estimates that can be far off, a few incidents come in matching pairs with the same wording and numbers but different labels (moderate or major), and incidents with a working fallback, or with very few customers that are critical for a contract, could be graded differently by another reader. A small number of curated borderline cases are ambiguous even to a human reviewer; they are labelled by the scenario they were generated from, not by what is visible.",
+    "intendedUse": "Getting started: running the model on mixed text and structured state, reading its reasoning, scoring the labels in the Evaluate tab (accuracy and confusion matrix), comparing prompts and slicing the results by segment, region, difficulty and language. severity is an ordinal label (0 to 3) and page_oncall a binary one; the numbers and flags add context but never decide a label alone.",
+    "notIntendedFor": "Benchmarking the model, comparing models or vendors, tuning or training a production system, estimating real volumes or rates, or setting real incident priorities, paging rules or on-call policy. These sets only teach the mechanics. The archetype column reveals the answer and must never be used as an input.",
+    "labelling": "Every incident starts from a latent archetype (cosmetic_ui_glitch, printer_jam_single, slow_report_export, scanner_battery_single, flapping_alert_noise, scan_sync_delay_minor, route_planner_slow, tracking_events_delayed, portal_login_errors_some, label_quality_site, dispatch_sync_lag, portal_feature_broken, scary_but_isolated, escalating_minor_capacity, borderline_moderate, scanners_down_one_hub, tracking_api_errors_elevated, route_planner_fails_peak, portal_outage_region, label_printing_multi_site, dispatch_crash_after_update, small_scope_critical_customer, major_with_workaround, borderline_major, tracking_api_full_outage, core_system_down, portal_outage_global). severity follows from the archetype. page_oncall is drawn per incident: mostly true for major and critical archetypes, never for cosmetic ones, and always true for the fast-growing capacity problem; a major incident that is not paged says why in its text (a team already working on it, a fallback in place). The text is then written to be consistent with the label, so the label is never a rule applied to visible fields: the model has to read the text. Hard incidents carry numbers or tone that point to another level, for example a total outage with few customers counted so far, or a harmless glitch that everybody is shouting about. 5 minor or moderate incidents are paged because they are growing.",
+    "privacy": "Entirely synthetic. Company names are assembled from word lists, identifiers are obviously fake (INC-000123 style) and there are no real people, addresses, e-mail addresses, phone numbers, card or bank numbers; messages use no personal names at all. No protected attributes (age, gender, nationality, ethnicity, religion, disability and similar) are present or can be derived from the text. Any resemblance to real companies or events is coincidental. The slice columns (segment, region, difficulty, lang) exist for fairness and robustness analysis; they are never inputs to the model and are generated independently of the label. Incidents mention only invented depot and company names; segment is the business line affected."
+  }
+}

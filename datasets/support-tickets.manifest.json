@@ -1,0 +1,108 @@
+{
+  "id": "support-tickets",
+  "title": "Support ticket triage",
+  "description": "150 synthetic customer support tickets for a parcel and freight carrier, with channel, customer tier, subject, body and two history numbers. Labels: category (six topics) and needs_human_now.",
+  "track": "warmup",
+  "kind": "synthetic",
+  "recordCount": 150,
+  "seed": 2313491842,
+  "generatedBy": "scripts/generate-datasets.ts",
+  "fields": [
+    {
+      "name": "ticket_id",
+      "role": "id",
+      "type": "string",
+      "description": "Synthetic ticket identifier (TKT-000123 style)."
+    },
+    {
+      "name": "channel",
+      "role": "state",
+      "type": "string",
+      "description": "How the customer got in touch: email, web_chat, phone_transcript (speech-to-text of a call) or portal_form."
+    },
+    {
+      "name": "customer_tier",
+      "role": "state",
+      "type": "string",
+      "description": "Service tier of the customer account: standard, business or enterprise."
+    },
+    {
+      "name": "subject",
+      "role": "state",
+      "type": "string",
+      "description": "Subject line for emails and forms, a short label for chats and calls. It does not always match the topic."
+    },
+    {
+      "name": "body",
+      "role": "state",
+      "type": "string",
+      "description": "What the customer wrote or said, one to six sentences with varied style (polite, angry, fragments, a few typos, call transcripts without punctuation). A small share are in German or Spanish (see lang)."
+    },
+    {
+      "name": "open_tickets_for_customer",
+      "role": "state",
+      "type": "number",
+      "description": "Tickets this customer has open right now, including this one."
+    },
+    {
+      "name": "hours_since_first_contact",
+      "role": "state",
+      "type": "number",
+      "description": "Hours since the customer first raised this issue: close to 0 for a new contact, larger when they have been waiting or chasing."
+    },
+    {
+      "name": "segment",
+      "role": "slice",
+      "type": "string",
+      "description": "Customer segment for slicing: consumer, sme or enterprise."
+    },
+    {
+      "name": "region",
+      "role": "slice",
+      "type": "string",
+      "description": "Generic region for fairness slicing: emea, amer or apac. Independent of the label."
+    },
+    {
+      "name": "difficulty",
+      "role": "slice",
+      "type": "string",
+      "description": "How hard the ticket is for a reader: easy, medium or hard (hedged urgency, a second topic mixed in, genuinely ambiguous wording)."
+    },
+    {
+      "name": "lang",
+      "role": "slice",
+      "type": "string",
+      "description": "Language of the subject and body: en, de or es."
+    },
+    {
+      "name": "archetype",
+      "role": "meta",
+      "type": "string",
+      "description": "Latent scenario the record was generated from. Reveals the answer: never use it as input."
+    },
+    {
+      "name": "category",
+      "role": "label",
+      "type": "string",
+      "description": "Main topic of the ticket: delivery_status, billing, damaged_or_missing, account_access, customs_paperwork or other."
+    },
+    {
+      "name": "needs_human_now",
+      "role": "label",
+      "type": "boolean",
+      "description": "True when a person should pick the ticket up right away instead of the normal queue: safety, high value, repeated chasing, a hard deadline, a conduct complaint, suspected account misuse or a legal or press threat."
+    }
+  ],
+  "idColumn": "ticket_id",
+  "labelColumns": ["category", "needs_human_now"],
+  "sliceColumns": ["segment", "region", "difficulty", "lang"],
+  "card": {
+    "purpose": "Getting-started scenario: triage of incoming customer support tickets at a parcel and freight carrier. The model reads each ticket (channel, customer tier, subject, body and two history numbers) and decides which topic it belongs to and whether a person must pick it up right now. It is small enough to run in a few minutes and to read row by row.",
+    "composition": "150 tickets in six categories: delivery_status 45 (30.0%), billing 22 (14.7%), damaged_or_missing 27 (18.0%), account_access 14 (9.3%), customs_paperwork 18 (12.0%), other 24 (16.0%). 48 (32.0%) need a human now. Channels: email 43 (28.7%), web_chat 42 (28.0%), phone_transcript 19 (12.7%), portal_form 46 (30.7%). Difficulty: easy 70 (46.7%), medium 50 (33.3%), hard 30 (20.0%); hard tickets hedge their urgency, mix in a second topic or are ambiguous even to a human reader. 12 texts are in German (lang = de) and 10 in Spanish (lang = es), the rest in English.",
+    "limitations": "Synthetic data is cleaner and more regular than production data, so scores measured here are not expected production performance. Texts are composed from phrase banks with several wordings per situation, so they repeat more than real messages, and the German and Spanish texts come from smaller banks and repeat more. The class mix is shaped so that every class has enough rows for a readable confusion matrix; it is not measured from a real operation. Category follows the scenario the ticket was generated from: tickets that mix two topics, or a duties charge that reads like a billing question, could reasonably go to another category. A small number of curated borderline cases are ambiguous even to a human reviewer; they are labelled by the scenario they were generated from, not by what is visible.",
+    "intendedUse": "Getting started: running the model on mixed text and structured state, reading its reasoning, scoring the labels in the Evaluate tab (accuracy and confusion matrix), comparing prompts and slicing the results by segment, region, difficulty and language. category is a multiclass label and needs_human_now a binary one; the structured fields add context but never decide a label alone.",
+    "notIntendedFor": "Benchmarking the model, comparing models or vendors, tuning or training a production system, estimating real volumes or rates, or deciding how to treat real customers, tickets or complaints. These sets only teach the mechanics. The archetype column reveals the answer and must never be used as an input.",
+    "labelling": "Every ticket starts from a latent archetype (wismo_routine, delivery_reschedule_ask, stuck_repeat_contact, time_critical_delay, invoice_copy_request, surcharge_question, double_charge_chase, damaged_minor, missing_contents, delivered_not_received, high_value_loss_or_damage, dangerous_or_injury, password_reset_lockout, lost_device_second_step, suspicious_account_activity, locked_out_before_cutoff, customs_documents_question, customs_notice_routine, duties_versus_billing, customs_hold_deadline, praise_thanks, driver_conduct_complaint, depot_hours_question, legal_or_press_threat, wrong_inbox_or_vendor_pitch, vague_help_request). category and needs_human_now follow from the archetype. The text is then written to be consistent with the label, so the label is never a rule applied to visible fields: the model has to read the text. Hard tickets hedge the urgency, add a second topic or carry cues that belong to another situation, and tone is only weakly related to urgency: angry messages are often routine and calm ones sometimes urgent.",
+    "privacy": "Entirely synthetic. Company names are assembled from word lists, identifiers are obviously fake (TKT-000123 or PRC-48213 style) and there are no real people, addresses, e-mail addresses, phone numbers, card or bank numbers; messages use no personal names at all. No protected attributes (age, gender, nationality, ethnicity, religion, disability and similar) are present or can be derived from the text. Any resemblance to real companies or events is coincidental. The slice columns (segment, region, difficulty, lang) exist for fairness and robustness analysis; they are never inputs to the model and are generated independently of the label. Tickets quote only invented parcel, invoice and depot references."
+  }
+}

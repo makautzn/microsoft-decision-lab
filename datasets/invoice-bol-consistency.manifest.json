@@ -1,0 +1,111 @@
+{
+  "id": "invoice-bol-consistency",
+  "title": "Invoice and bill of lading consistency",
+  "description": "160 synthetic freight invoices, each paired with the bill of lading, contract rate and vendor-master data it is matched against. Labels: has_discrepancy, issue_type (none, bank_detail_change, weight_mismatch, consignee_mismatch, duplicate_invoice, rate_mismatch) and is_fraud, which is deliberately not the same thing as a discrepancy.",
+  "track": "fraud",
+  "kind": "synthetic",
+  "recordCount": 160,
+  "seed": 3226898415,
+  "generatedBy": "scripts/generate-datasets.ts",
+  "prevalenceNote": "Positives are enriched to 25.0% (40 of 160) so there are enough of them to measure; the realistic rate for this kind of event is closer to 1.0%. Re-weight results to a realistic base rate before judging precision or alert volume.",
+  "suggestedBaseRate": 0.01,
+  "fields": [
+    {
+      "name": "doc_id",
+      "role": "id",
+      "type": "string",
+      "description": "Synthetic document-pair identifier (DOC-000123 style)."
+    },
+    {
+      "name": "invoice_text",
+      "role": "state",
+      "type": "string",
+      "description": "One-line summary of the vendor invoice: number, vendor, shipment, consignee, date, billed weight, rate, total, remit-to reference, payment terms and the vendor remarks when there are any."
+    },
+    {
+      "name": "bol_text",
+      "role": "state",
+      "type": "string",
+      "description": "One-line summary of the bill of lading and the records the invoice is matched against: carrier, consignee, pieces, gross weight, contract rate, remit-to held in the vendor master, delivery date, earlier invoices for the shipment and the receiving note when there is one."
+    },
+    {
+      "name": "payment_instruction_change",
+      "role": "state",
+      "type": "boolean",
+      "description": "True when the vendor's payment instructions changed recently: the invoice names a different remit-to than the vendor master, or the master was updated lately."
+    },
+    {
+      "name": "days_since_last_vendor_change",
+      "role": "state",
+      "type": "number",
+      "description": "Days since the vendor master record was last changed (bank details, contact or address). null when no change is on record."
+    },
+    {
+      "name": "segment",
+      "role": "slice",
+      "type": "string",
+      "description": "Vendor segment: enterprise, sme or sole_trader. Independent of the label."
+    },
+    {
+      "name": "region",
+      "role": "slice",
+      "type": "string",
+      "description": "Generic region: emea, amer or apac. Independent of the label."
+    },
+    {
+      "name": "difficulty",
+      "role": "slice",
+      "type": "string",
+      "description": "easy, medium or hard. Hard fraud has consistent-looking documents; hard legitimate invoices have honest mismatches or verified bank changes."
+    },
+    {
+      "name": "lang",
+      "role": "slice",
+      "type": "string",
+      "description": "Language of the texts; always en in this set."
+    },
+    {
+      "name": "legacy_score",
+      "role": "baseline",
+      "type": "number",
+      "description": "Simulated legacy matching engine score in 0..1 (higher is more suspicious). It compares remit-to, weight, rate, consignee, earlier invoices, recent vendor-master changes and invoice size, but cannot read the remarks or the receiving note."
+    },
+    {
+      "name": "archetype",
+      "role": "meta",
+      "type": "string",
+      "description": "Latent scenario the record was generated from. It reveals the answer; never use it as an input."
+    },
+    {
+      "name": "has_discrepancy",
+      "role": "label",
+      "type": "boolean",
+      "description": "True when the invoice and the matching records disagree on at least one point (issue_type is not none). Honest errors and verified bank changes count; so does fraud, but fraud can also look perfectly consistent."
+    },
+    {
+      "name": "issue_type",
+      "role": "label",
+      "type": "string",
+      "description": "The first disagreement a careful matcher would raise: none, bank_detail_change, weight_mismatch, consignee_mismatch, duplicate_invoice or rate_mismatch."
+    },
+    {
+      "name": "is_fraud",
+      "role": "label",
+      "type": "boolean",
+      "description": "True when the invoice is deliberate fraud (payment diversion, overbilling, double billing or a look-alike consignee). Not the same as has_discrepancy: honest clerical errors are legitimate."
+    }
+  ],
+  "idColumn": "doc_id",
+  "labelColumns": ["has_discrepancy", "issue_type", "is_fraud"],
+  "sliceColumns": ["segment", "region", "difficulty", "lang"],
+  "baselineColumn": "legacy_score",
+  "card": {
+    "purpose": "Test whether a decision model can read a vendor invoice against the bill of lading, contract rate and vendor master and tell three things apart: do the documents disagree, what is the disagreement, and is it deliberate fraud or an honest mistake. Accounts payable teams need to stop payment diversion and double billing without treating every clerical error or verified bank change as fraud.",
+    "composition": "160 invoice and bill of lading pairs: 40 deliberate fraud (25.0%) and 120 legitimate. 78 pairs have a discrepancy, of which 44 are honest (clerical errors, verified bank changes) and 34 are fraud; 6 fraudulent invoices have fully consistent documents. Issue types: none 82 (51.3%), bank_detail_change 15 (9.4%), weight_mismatch 19 (11.9%), consignee_mismatch 15 (9.4%), duplicate_invoice 13 (8.1%), rate_mismatch 16 (10.0%). 10 of the fraud and 22 of the legitimate records are hard (fraud with consistent paperwork; legitimate invoices with honest mismatches, large corrections or bank changes that were verified by call-back). Each row has a one-line invoice summary, a one-line bill of lading and vendor-master summary and two structured features, all in English. days_since_last_vendor_change is null when no vendor-master change is on record.",
+    "limitations": "Synthetic data is cleaner and more regular than production data, so numbers measured here are not expected production performance. Notes are built from phrase banks with several wordings per topic, so wording is more repetitive than real notes. Positives are enriched to 25.0% (40 of 160) so there are enough of them to measure; the realistic rate for this kind of event is closer to 1.0%. Re-weight results to a realistic base rate before judging precision or alert volume. The lang slice is constant (en) here. has_discrepancy and is_fraud are deliberately different labels: honest errors and verified changes are legitimate, and some fraud leaves the documents consistent. Money amounts and weights are plausible but not calibrated to any real lane or tariff. A small number of curated borderline cases are ambiguous even to a human reviewer; they are labelled by the scenario they were generated from, not by what is visible.",
+    "intendedUse": "Binary (has_discrepancy, is_fraud) and multiclass (issue_type) evaluations on structured text; measuring whether a model separates fraud from honest discrepancies instead of flagging every mismatch; comparing against the simulated legacy_score; slicing by vendor segment, region and difficulty.",
+    "notIntendedFor": "Training or tuning production accounts-payable controls, estimating real invoice fraud losses, benchmarking a real matching engine, or deciding any real payment. The archetype column reveals the answer and must never be used as an input.",
+    "labelling": "Every record starts from a latent scenario (legitimate: clean_match, clerical_weight, clerical_rate, clerical_consignee, clerical_duplicate, bank_change_verified, new_vendor_clean, ambiguous_legit; fraud: bank_detail_diversion, weight_overbilling, consignee_swap, duplicate_billing, rate_padding, stealth_consistent_invoice, ambiguous_fraud). The invoice, bill of lading and vendor-master values and the free-text remarks and receiving notes are generated from the scenario with noise, so labels are never a rule applied to visible fields. issue_type is the first disagreement a matcher would raise (none when the documents agree) and has_discrepancy is issue_type other than none. is_fraud follows the scenario's intent, so honest clerical errors and verified bank changes are not fraud. Size ranges of honest and fraudulent weight and rate errors overlap. The legacy_score column simulates an existing rules or ML engine: a noisy function of a few rule-like visible features. It is reasonable overall, weak on stealthy fraud and prone to false alarms on legitimate but unusual orders. It is simulated and is not the real engine of any customer; use it only as a comparison baseline. In this set the engine matches fields (remit-to, weight, rate, consignee, earlier invoices, recent vendor changes) and cannot read the remarks or the receiving note.",
+    "privacy": "Entirely synthetic. Company names are assembled from word lists, identifiers are obviously fake (ORD-000123 style) and there are no real people, addresses, e-mail addresses, phone numbers, card or bank numbers. No protected attributes (age, gender, nationality, ethnicity, religion, disability and similar) are present or can be derived from the text. Any resemblance to real companies or events is coincidental. The slice columns (segment, region, difficulty, lang) exist for fairness and robustness analysis; they are never inputs to the model and are generated independently of the label."
+  }
+}

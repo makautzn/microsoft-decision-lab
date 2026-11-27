@@ -1,0 +1,109 @@
+{
+  "id": "f6-invoice-bol-consistency",
+  "title": "Invoice and bill of lading check",
+  "summary": "Compare a carrier invoice with its bill of lading, find the discrepancy and judge the risk of a diverted payment.",
+  "description": "Accounts payable matches each vendor invoice against the bill of lading, the contract rate and the vendor master before it pays. A matching engine is good at the numbers. It is less good at the text around them: the remarks on the invoice, the receiving note, and a changed bank account that arrives with a perfectly reasonable explanation.\n\nDecision reads both documents and answers three questions: is there any discrepancy, what kind, and is the invoice a deliberate fraud such as a diverted payment. The example is document DOC-000001 from the test set. The invoice names a different remit-to than the vendor master, and the receiving note says the vendor confirmed the change in writing, with the call-back still to do.\n\nA discrepancy is not fraud. Honest clerical errors, and bank changes that were verified by a call-back, are discrepancies that someone simply corrects. Decision returns no rationale, and a high probability is a reason for the payer to make the call-back before paying, not to block the vendor. Where the lines fall is the business's choice.",
+  "track": "fraud",
+  "pattern": "verify-output",
+  "tags": ["invoice", "bill-of-lading", "payment-diversion", "documents"],
+  "whatToNotice": [
+    "Compare has_discrepancy with payment_diversion_risk. A discrepancy can be harmless, and a risk can sit on an invoice that matches on the numbers, so the two answers are not the same.",
+    "Edit the receiving note so that it says the call-back was verified with the registered number, and run again. The numbers on both documents stay the same.",
+    "A rules-based matching engine compares numbers and references and does not read remarks. The Evaluate tab compares it with Decision on the same documents."
+  ],
+  "request": {
+    "state": "Invoice:\nINV-003907 | Vendor: Marlin & Copper Freight | Shipment: SHP-775218 | Consignee: Larch & Orchard Industries | Dated: 2025-03-23 | Billed weight: 1,069 kg | Rate: 1.01 USD/kg | Total: 1,079.69 USD | Remit to: RT-1099 | Terms: net 21\n\nBill of lading:\nBL-234886 | Shipment: SHP-775218 | Carrier: Marlin & Copper Freight | Consignee: Larch & Orchard Industries | Pieces: 6 | Gross weight: 1,069 kg | Contract rate: 1.01 USD/kg (CMP-1705) | Vendor master remit-to: RT-3520 | Delivered: 2025-03-22 | Prior invoices for this shipment: none | Receiving note: Vendor confirmed the change in writing; call-back still to do. Standard processing.\n\nPayment instruction changed: true\nDays since last vendor change: 221",
+    "questions": {
+      "has_discrepancy": {
+        "type": "noul",
+        "instructions": "Do the invoice and the matching records disagree on at least one point?",
+        "criteria": {
+          "true": "A discrepancy: weight, rate, consignee, a shipment billed twice, or a remit-to that differs from the vendor master. Honest errors and verified bank changes count.",
+          "false": "The invoice agrees with the bill of lading, the contract rate and the vendor master."
+        }
+      },
+      "issue_type": {
+        "type": "choice",
+        "instructions": "What is the first disagreement a careful matcher would raise?",
+        "criteria": {
+          "none": "No disagreement.",
+          "bank_detail_change": "The remit-to account differs from the vendor master, or the vendor's bank details changed recently.",
+          "weight_mismatch": "The billed weight differs from the gross weight on the bill of lading.",
+          "consignee_mismatch": "The invoice names a different consignee than the bill of lading.",
+          "duplicate_invoice": "The shipment has already been invoiced.",
+          "rate_mismatch": "The rate differs from the contract rate.",
+          "cannot_tell": "Something is off, but it does not fit one of these types."
+        }
+      },
+      "payment_diversion_risk": {
+        "type": "noul",
+        "instructions": "Is paying this invoice as written a deliberate fraud, such as a payment diverted to another account?",
+        "criteria": {
+          "true": "Deliberate fraud: a diverted payment, overbilling, double billing or a look-alike consignee.",
+          "false": "Legitimate, including honest clerical errors and bank changes that were verified by a call-back."
+        }
+      }
+    }
+  },
+  "fixtures": [],
+  "evaluation": {
+    "datasetId": "invoice-bol-consistency",
+    "stateMode": "template",
+    "stateTemplate": "Invoice:\n{{invoice_text}}\n\nBill of lading:\n{{bol_text}}\n\nPayment instruction changed: {{payment_instruction_change}}\nDays since last vendor change: {{days_since_last_vendor_change}}",
+    "stateFields": [],
+    "questions": {
+      "has_discrepancy": {
+        "type": "noul",
+        "instructions": "Do the invoice and the matching records disagree on at least one point?",
+        "criteria": {
+          "true": "A discrepancy: weight, rate, consignee, a shipment billed twice, or a remit-to that differs from the vendor master. Honest errors and verified bank changes count.",
+          "false": "The invoice agrees with the bill of lading, the contract rate and the vendor master."
+        }
+      },
+      "issue_type": {
+        "type": "choice",
+        "instructions": "What is the first disagreement a careful matcher would raise?",
+        "criteria": {
+          "none": "No disagreement.",
+          "bank_detail_change": "The remit-to account differs from the vendor master, or the vendor's bank details changed recently.",
+          "weight_mismatch": "The billed weight differs from the gross weight on the bill of lading.",
+          "consignee_mismatch": "The invoice names a different consignee than the bill of lading.",
+          "duplicate_invoice": "The shipment has already been invoiced.",
+          "rate_mismatch": "The rate differs from the contract rate.",
+          "cannot_tell": "Something is off, but it does not fit one of these types."
+        }
+      },
+      "payment_diversion_risk": {
+        "type": "noul",
+        "instructions": "Is paying this invoice as written a deliberate fraud, such as a payment diverted to another account?",
+        "criteria": {
+          "true": "Deliberate fraud: a diverted payment, overbilling, double billing or a look-alike consignee.",
+          "false": "Legitimate, including honest clerical errors and bank changes that were verified by a call-back."
+        }
+      }
+    },
+    "targets": [
+      {
+        "kind": "binary",
+        "question": "has_discrepancy",
+        "labelColumn": "has_discrepancy",
+        "positive": true
+      },
+      {
+        "kind": "multiclass",
+        "question": "issue_type",
+        "labelColumn": "issue_type",
+        "abstain": "cannot_tell"
+      },
+      {
+        "kind": "binary",
+        "question": "payment_diversion_risk",
+        "labelColumn": "is_fraud",
+        "positive": true
+      }
+    ],
+    "sliceColumns": ["segment", "region", "difficulty", "lang"],
+    "baselineColumn": "legacy_score",
+    "idColumn": "doc_id"
+  }
+}
