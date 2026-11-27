@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { LLM_ROUTES, type LlmSuccess, type ValidationIssue } from '@shared/index';
+import { LLM_ROUTES, type LlmStatus, type LlmSuccess, type ValidationIssue } from '@shared/index';
 import { MOCK_CHAT_PATH, type MockLlm } from '../mock/llm-mock';
 import {
   FRAUD_SCHEMA,
@@ -26,6 +26,80 @@ const reply = (message: Record<string, unknown>, extra: Record<string, unknown> 
   model: 'gpt-mock',
   choices: [{ index: 0, finish_reason: 'stop', message: { role: 'assistant', ...message } }],
   ...extra,
+});
+
+describe('an explicit Responses API endpoint', () => {
+  const endpoint = 'https://chat.services.ai.azure.com/openai/v1/responses';
+  const env = { LLM_ENDPOINT: endpoint, LLM_DEPLOYMENT: 'gpt-6-luna', LLM_API_KEY: 'test-key' };
+
+  it('uses the configured route and deployment, sends a non-stored structured request, and reads assistant output only', async () => {
+    const fetchImpl = vi.fn<typeof fetch>().mockResolvedValue(
+      Response.json({
+        model: 'chat-version',
+        status: 'completed',
+        output: [
+          { type: 'reasoning', summary: [{ type: 'summary_text', text: 'Not the answer' }] },
+          {
+            type: 'message',
+            role: 'assistant',
+            content: [
+              { type: 'output_text', text: '{"fraud":' },
+              { type: 'output_text', text: 'true}' },
+            ],
+          },
+        ],
+        usage: { input_tokens: 82, output_tokens: 16, total_tokens: 98 },
+      }),
+    );
+    const lab = await fx.lab({ env, deps: { fetchImpl } });
+    const status = successOf<LlmStatus>(await lab.get(LLM_ROUTES.connection));
+    expect(status).toMatchObject({ source: 'env', endpoint, warnings: [] });
+    const messages = [
+      { role: 'system', content: 'Use the schema.' },
+      { role: 'user', content: 'Check the booking.' },
+    ];
+    const result = ok(await lab.post(RESPOND, structured({ messages, maxOutputTokens: 500 })));
+    const [url, init] = fetchImpl.mock.calls[0]!;
+    expect(String(url)).toBe(endpoint);
+    expect(JSON.parse(String(init?.body))).toEqual({
+      model: env.LLM_DEPLOYMENT,
+      input: messages,
+      store: false,
+      max_output_tokens: 500,
+      text: {
+        format: { type: 'json_schema', name: 'fraud_verdict', schema: FRAUD_SCHEMA, strict: true },
+      },
+    });
+    expect(result).toMatchObject({
+      text: '{"fraud":true}',
+      json: { fraud: true },
+      model: { deployment: env.LLM_DEPLOYMENT, responseModel: 'chat-version' },
+      finishReason: 'stop',
+      usage: { inputTokens: 82, outputTokens: 16, totalTokens: 98 },
+      warnings: [],
+    });
+  });
+
+  it('reports truncated replies and does not treat a failed generation as an empty success', async () => {
+    const fetchImpl = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(
+        Response.json({
+          status: 'incomplete',
+          incomplete_details: { reason: 'max_output_tokens' },
+          output: [],
+        }),
+      )
+      .mockResolvedValueOnce(
+        Response.json({ status: 'failed', error: { message: 'Generation failed' }, output: [] }),
+      );
+    const lab = await fx.lab({ env, deps: { fetchImpl } });
+    expect(ok(await lab.post(RESPOND, sampleChat()))).toMatchObject({
+      finishReason: 'length',
+      warnings: [expect.stringMatching(/token limit/)],
+    });
+    expectFailure(await lab.post(RESPOND, sampleChat()), 'upstream_error');
+  });
 });
 
 describe('POST /api/llm/respond: the request to the service', () => {

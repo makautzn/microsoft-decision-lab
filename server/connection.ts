@@ -1,13 +1,13 @@
 import {
   ConnectionInputSchema,
   ENTRA_SCOPE,
-  decisionUrl,
   labError,
   normalizeEndpoint,
   truncate,
   type ConnectionInput,
   type ConnectionStatus,
   type EndpointPolicy,
+  type EndpointService,
   type LabError,
 } from '@shared/index';
 import { LabException } from './lab-exception';
@@ -65,15 +65,13 @@ export interface ConnectionStoreOptions {
   env: ConnectionInput | null;
   credentialFactory?: CredentialFactory;
   now?: () => number;
-  /** Defaults to the Decision service wording. */
-  copy?: ConnectionCopy;
-  /** Builds the URL calls go to from the resource root. Defaults to the Decision endpoint. */
-  urlFor?: (resourceRoot: string) => string;
+  service?: EndpointService;
 }
 
 interface ActiveConnection {
   source: 'env' | 'ui';
-  resourceRoot: string;
+  endpoint: string;
+  requestUrl: string;
   deployment: string;
   auth: ConnectionInput['auth'];
   warnings: string[];
@@ -126,7 +124,7 @@ export class ConnectionStore {
   private readonly factory: CredentialFactory;
   private readonly now: () => number;
   private readonly copy: ConnectionCopy;
-  private readonly urlFor: (resourceRoot: string) => string;
+  private readonly service: EndpointService;
   private readonly envConnection: ActiveConnection | null;
   private readonly envWarnings: string[] = [];
   private uiConnection: ActiveConnection | null = null;
@@ -138,8 +136,8 @@ export class ConnectionStore {
     this.policy = options.policy;
     this.factory = options.credentialFactory ?? defaultCredentialFactory;
     this.now = options.now ?? Date.now;
-    this.copy = options.copy ?? DECISION_COPY;
-    this.urlFor = options.urlFor ?? decisionUrl;
+    this.service = options.service ?? 'decision';
+    this.copy = this.service === 'chat' ? LLM_COPY : DECISION_COPY;
     this.envConnection = options.env ? this.fromEnvironment(options.env) : null;
   }
 
@@ -156,7 +154,7 @@ export class ConnectionStore {
       );
       return null;
     }
-    const normalized = normalizeEndpoint(parsed.data.endpoint, this.policy);
+    const normalized = normalizeEndpoint(parsed.data.endpoint, this.policy, this.service);
     if (!normalized.ok) {
       this.envWarnings.push(
         `${envPrefix}_ENDPOINT was ignored: ${normalized.message} ${normalized.hint}`,
@@ -165,11 +163,12 @@ export class ConnectionStore {
     }
     return {
       source: 'env',
-      resourceRoot: normalized.resourceRoot,
+      endpoint: normalized.endpoint,
+      requestUrl: normalized.requestUrl,
       deployment: parsed.data.deployment,
       auth: parsed.data.auth,
       warnings: normalized.warnings,
-      normalizedFrom: sameEndpoint(parsed.data.endpoint, normalized.resourceRoot)
+      normalizedFrom: sameEndpoint(parsed.data.endpoint, normalized.endpoint)
         ? null
         : parsed.data.endpoint.trim(),
     };
@@ -196,7 +195,7 @@ export class ConnectionStore {
     }
     return {
       configured: true,
-      endpoint: active.resourceRoot,
+      endpoint: active.endpoint,
       deployment: active.deployment,
       authKind: active.auth.kind,
       tenantId: active.auth.kind === 'entra' ? (active.auth.tenantId ?? null) : null,
@@ -208,7 +207,7 @@ export class ConnectionStore {
   }
 
   set(input: ConnectionInput): ConnectionSetResult {
-    const normalized = normalizeEndpoint(input.endpoint, this.policy);
+    const normalized = normalizeEndpoint(input.endpoint, this.policy, this.service);
     if (!normalized.ok) {
       return {
         ok: false,
@@ -217,11 +216,12 @@ export class ConnectionStore {
     }
     this.uiConnection = {
       source: 'ui',
-      resourceRoot: normalized.resourceRoot,
+      endpoint: normalized.endpoint,
+      requestUrl: normalized.requestUrl,
       deployment: input.deployment,
       auth: input.auth,
       warnings: normalized.warnings,
-      normalizedFrom: sameEndpoint(input.endpoint, normalized.resourceRoot)
+      normalizedFrom: sameEndpoint(input.endpoint, normalized.endpoint)
         ? null
         : input.endpoint.trim(),
     };
@@ -244,7 +244,7 @@ export class ConnectionStore {
       );
     }
     return {
-      url: this.urlFor(active.resourceRoot),
+      url: active.requestUrl,
       deployment: active.deployment,
       authHeaders: () => this.authHeaders(active),
     };

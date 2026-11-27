@@ -1,4 +1,5 @@
 import {
+  RESPONSES_PATH,
   labError,
   truncate,
   type LabError,
@@ -8,14 +9,8 @@ import {
 } from '@shared/index';
 import { callDecision, type CallDecisionOptions, type FailedResponse } from './decision-client';
 
-/** Azure OpenAI v1 Chat Completions. The v1 surface takes no api-version query parameter. */
-export const CHAT_COMPLETIONS_PATH = '/openai/v1/chat/completions';
-
 /** Reasoning models spend part of this budget on thinking, so the default leaves room for both. */
 export const DEFAULT_MAX_OUTPUT_TOKENS = 4096;
-
-export const chatCompletionsUrl = (resourceRoot: string): string =>
-  `${resourceRoot.replace(/\/+$/, '')}${CHAT_COMPLETIONS_PATH}`;
 
 type ChatBody = Record<string, unknown>;
 
@@ -52,6 +47,20 @@ export function toChatBody(request: LlmRequest, deployment: string): ChatBody {
   return body;
 }
 
+function toResponsesBody(request: LlmRequest, deployment: string): ChatBody {
+  const body: ChatBody = {
+    model: deployment,
+    input: request.messages,
+    max_output_tokens: request.maxOutputTokens ?? DEFAULT_MAX_OUTPUT_TOKENS,
+    store: false,
+  };
+  if (request.format?.type === 'json_schema') {
+    body.text = { format: { ...request.format, strict: true } };
+  }
+  if (request.temperature !== undefined) body.temperature = request.temperature;
+  return body;
+}
+
 export interface ChatReply {
   text: string;
   /** The parsed text when the format was `json_schema` and it was valid JSON; otherwise null. */
@@ -72,9 +81,9 @@ function contentText(content: unknown): string {
 
 function usageOf(raw: unknown): Usage | null {
   if (!isRecord(raw)) return null;
-  const inputTokens = numberOf(raw.prompt_tokens);
+  const inputTokens = numberOf(raw.input_tokens) ?? numberOf(raw.prompt_tokens);
   if (inputTokens === undefined) return null;
-  const outputTokens = numberOf(raw.completion_tokens) ?? 0;
+  const outputTokens = numberOf(raw.output_tokens) ?? numberOf(raw.completion_tokens) ?? 0;
   return {
     inputTokens,
     outputTokens,
@@ -101,10 +110,75 @@ export function parseChatReply(raw: unknown, format: LlmFormat | undefined): Cha
     };
   }
 
+  return finishReply(
+    raw,
+    format,
+    contentText(message.content),
+    textOf(message.refusal).trim(),
+    textOf(choice.finish_reason) || null,
+  );
+}
+
+function parseResponsesReply(raw: unknown, format: LlmFormat | undefined): ChatParse {
+  if (isRecord(raw) && (raw.status === 'failed' || raw.status === 'cancelled' || raw.error)) {
+    return {
+      ok: false,
+      error: labError('upstream_error', 'The chat service did not complete the response.', {
+        detail: truncate(
+          isRecord(raw.error) ? textOf(raw.error.message) : textOf(raw.status),
+          1000,
+        ),
+      }),
+    };
+  }
+  if (
+    !isRecord(raw) ||
+    !Array.isArray(raw.output) ||
+    (raw.status !== 'completed' && raw.status !== 'incomplete')
+  ) {
+    return {
+      ok: false,
+      error: labError(
+        'invalid_response',
+        'Expected a completed or incomplete Responses API reply with an output array.',
+      ),
+    };
+  }
+  const texts: string[] = [];
+  const refusals: string[] = [];
+  for (const item of raw.output) {
+    if (
+      !isRecord(item) ||
+      item.type !== 'message' ||
+      item.role !== 'assistant' ||
+      !Array.isArray(item.content)
+    )
+      continue;
+    for (const part of item.content) {
+      if (!isRecord(part)) continue;
+      if (part.type === 'output_text') texts.push(textOf(part.text));
+      if (part.type === 'refusal') refusals.push(textOf(part.refusal));
+    }
+  }
+  const reason = isRecord(raw.incomplete_details) ? textOf(raw.incomplete_details.reason) : '';
+  const finishReason =
+    raw.status === 'completed'
+      ? 'stop'
+      : reason === 'max_output_tokens'
+        ? 'length'
+        : reason || 'incomplete';
+  return finishReply(raw, format, texts.join(''), refusals.join(' ').trim(), finishReason);
+}
+
+function finishReply(
+  raw: Record<string, unknown>,
+  format: LlmFormat | undefined,
+  content: string,
+  refusal: string,
+  finishReason: string | null,
+): ChatParse {
   const warnings: string[] = [];
-  const refusal = textOf(message.refusal).trim();
-  const finishReason = textOf(choice.finish_reason) || null;
-  const text = refusal ? '' : contentText(message.content);
+  const text = refusal ? '' : content;
   const empty = text.trim() === '';
 
   if (refusal) {
@@ -174,6 +248,7 @@ const isContentFilter = (info: ErrorInfo): boolean =>
 const isSchemaProblem = (info: ErrorInfo): boolean =>
   info.code === 'invalid_json_schema' ||
   info.param.startsWith('response_format') ||
+  info.param.startsWith('text.format') ||
   /json_schema|response_format|additionalproperties/i.test(info.message);
 
 const isTooLong = (info: ErrorInfo): boolean =>
@@ -282,7 +357,8 @@ export type ChatOutcome =
  */
 export async function callChat(options: CallChatOptions): Promise<ChatOutcome> {
   const { deployment, request, ...transport } = options;
-  const body = toChatBody(request, deployment);
+  const responses = transport.url.endsWith(RESPONSES_PATH);
+  const body = responses ? toResponsesBody(request, deployment) : toChatBody(request, deployment);
   const warnings: string[] = [];
   let attempts = 0;
   let upstreamMs = 0;
@@ -293,7 +369,9 @@ export async function callChat(options: CallChatOptions): Promise<ChatOutcome> {
     upstreamMs += outcome.upstreamMs;
 
     if (outcome.ok) {
-      const parsed = parseChatReply(outcome.raw, request.format);
+      const parsed = responses
+        ? parseResponsesReply(outcome.raw, request.format)
+        : parseChatReply(outcome.raw, request.format);
       if (!parsed.ok) {
         return { ok: false, error: { ...parsed.error, attempts }, attempts, upstreamMs };
       }

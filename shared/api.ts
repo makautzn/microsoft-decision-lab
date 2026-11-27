@@ -55,7 +55,7 @@ export type AuthKind = ConnectionInput['auth']['kind'];
 /** What the server reveals about its connection. Never contains the API key or any part of it. */
 export interface ConnectionStatus {
   configured: boolean;
-  /** Normalised resource root. */
+  /** Normalised resource root or explicitly selected chat API endpoint. */
   endpoint: string | null;
   deployment: string | null;
   authKind: AuthKind | null;
@@ -63,7 +63,7 @@ export interface ConnectionStatus {
   apiKeySet: boolean;
   source: 'env' | 'ui' | null;
   warnings: string[];
-  /** What the user typed, when it was rewritten to the resource root. */
+  /** What the user typed, when it was normalised. */
   normalizedFrom: string | null;
 }
 

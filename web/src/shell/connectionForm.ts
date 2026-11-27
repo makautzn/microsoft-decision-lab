@@ -4,6 +4,7 @@ import {
   type AuthKind,
   type ConnectionInput,
   type ConnectionStatus,
+  type EndpointService,
 } from '@shared/index';
 
 export interface ConnectionFormValues {
@@ -75,11 +76,15 @@ export function validateConnectionForm(values: ConnectionFormValues): Connection
 }
 
 /** Whether saving would change what the server holds. */
-export function isFormDirty(values: ConnectionFormValues, connection: ConnectionStatus): boolean {
+export function isFormDirty(
+  values: ConnectionFormValues,
+  connection: ConnectionStatus,
+  service: EndpointService = 'decision',
+): boolean {
   if (!connection.configured) return true;
-  const typed = normalizeEndpoint(values.endpoint);
+  const typed = normalizeEndpoint(values.endpoint, undefined, service);
   const sameEndpoint = typed.ok
-    ? typed.resourceRoot === connection.endpoint
+    ? typed.endpoint === connection.endpoint
     : values.endpoint.trim() === (connection.endpoint ?? '');
   if (!sameEndpoint) return true;
   if (values.deployment.trim() !== (connection.deployment ?? '')) return true;
@@ -97,9 +102,12 @@ export interface EndpointHint {
  * Advisory only: the lab server applies the final allow-list, which the browser cannot see
  * (an operator may have added host suffixes or allowed the local mock server).
  */
-export function describeEndpoint(endpoint: string): EndpointHint {
+export function describeEndpoint(
+  endpoint: string,
+  service: EndpointService = 'decision',
+): EndpointHint {
   if (endpoint.trim() === '') return { tone: 'none', message: '' };
-  const result = normalizeEndpoint(endpoint);
+  const result = normalizeEndpoint(endpoint, undefined, service);
   if (!result.ok) return { tone: 'warning', message: `${result.message} ${result.hint}` };
   if (result.wasProjectEndpoint) {
     return {
@@ -110,7 +118,7 @@ export function describeEndpoint(endpoint: string): EndpointHint {
   if (result.stripped)
     return {
       tone: 'ok',
-      message: `The lab will call ${result.resourceRoot}. The rest of the URL is not needed.`,
+      message: `The lab will call ${result.endpoint}. The rest of the URL is not needed.`,
     };
-  return { tone: 'ok', message: `The lab will call ${result.resourceRoot}.` };
+  return { tone: 'ok', message: `The lab will call ${result.endpoint}.` };
 }

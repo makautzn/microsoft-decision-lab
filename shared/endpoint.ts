@@ -1,5 +1,9 @@
 import { DECISION_API_PATH } from './constants';
 
+export const RESPONSES_PATH = '/openai/v1/responses';
+const CHAT_COMPLETIONS_PATH = '/openai/v1/chat/completions';
+export type EndpointService = 'decision' | 'chat';
+
 export const DEFAULT_ALLOWED_SUFFIXES = [
   '.services.ai.azure.com',
   '.cognitiveservices.azure.com',
@@ -22,6 +26,9 @@ export interface NormalizedEndpoint {
   ok: true;
   /** Scheme and host (and port for loopback), without a trailing slash or path. */
   resourceRoot: string;
+  /** Connection value shown in the form, retaining an explicitly selected API. */
+  endpoint: string;
+  requestUrl: string;
   host: string;
   /** The input was a project endpoint (…/api/projects/<name>). */
   wasProjectEndpoint: boolean;
@@ -56,10 +63,11 @@ function matchesSuffix(host: string, suffixes: readonly string[]): boolean {
   });
 }
 
-/** Validates what a user pasted as the endpoint and reduces it to the resource root. */
+/** Validates the host before selecting one of the lab's known API paths. */
 export function normalizeEndpoint(
   input: string,
   policy: EndpointPolicy = DEFAULT_ENDPOINT_POLICY,
+  service: EndpointService = 'decision',
 ): EndpointResult {
   const text = input.trim();
   const example = 'https://<resource-name>.services.ai.azure.com';
@@ -116,15 +124,20 @@ export function normalizeEndpoint(
   }
 
   const path = url.pathname.replace(/\/+$/, '');
+  const responses = service === 'chat' && path === RESPONSES_PATH;
+  const resourceRoot = url.origin;
+  const endpoint = responses ? `${resourceRoot}${RESPONSES_PATH}` : resourceRoot;
   const projectMatch = /\/api\/projects\/([^/]+)/i.exec(path);
   const warnings: string[] = [];
-  const stripped = path !== '' || url.search !== '' || url.hash !== '';
+  const stripped = (!responses && path !== '') || url.search !== '' || url.hash !== '';
   if (projectMatch) {
     warnings.push(
       'This is a project endpoint. The lab calls the resource endpoint instead (the same host without the /api/projects path).',
     );
   } else if (path.toLowerCase().endsWith(DECISION_API_PATH)) {
     warnings.push(`The ${DECISION_API_PATH} path was removed: the lab adds it automatically.`);
+  } else if (responses && stripped) {
+    warnings.push('The query and fragment were removed from the Responses endpoint.');
   } else if (stripped) {
     warnings.push(
       'The path, query and fragment were removed: only the resource endpoint is needed.',
@@ -133,7 +146,14 @@ export function normalizeEndpoint(
 
   return {
     ok: true,
-    resourceRoot: `${url.protocol}//${url.host}`,
+    resourceRoot,
+    endpoint,
+    requestUrl:
+      service === 'decision'
+        ? decisionUrl(resourceRoot)
+        : responses
+          ? endpoint
+          : `${resourceRoot}${CHAT_COMPLETIONS_PATH}`,
     host: url.host,
     wasProjectEndpoint: projectMatch !== null,
     projectName: projectMatch?.[1] ? decodeURIComponent(projectMatch[1]) : null,

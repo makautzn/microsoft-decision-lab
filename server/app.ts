@@ -1,13 +1,12 @@
 import express, { type Express } from 'express';
 import { LAB_LIMITS, labError } from '@shared/index';
 import type { ServerConfig } from './config';
-import { ConnectionStore, LLM_COPY, type CredentialFactory } from './connection';
+import { ConnectionStore, type CredentialFactory } from './connection';
 import type { LabContext, LabState } from './context';
 import { createContentLoader } from './content';
 import type { SleepFn } from './decision-client';
 import { sendFailure } from './http';
 import { createLimiter } from './limiter';
-import { chatCompletionsUrl } from './llm-client';
 import { redactingLogger, type Logger } from './logger';
 import { RecordingStore } from './recordings';
 import { connectionRoutes } from './routes/connection';
@@ -60,8 +59,7 @@ export function createLabContext(config: ServerConfig, deps: AppDeps = {}): LabC
   const llm = new ConnectionStore({
     ...shared,
     env: config.llmEnvConnection,
-    copy: LLM_COPY,
-    urlFor: chatCompletionsUrl,
+    service: 'chat',
   });
   const allSecrets = () => [...connection.secrets(), ...llm.secrets()];
   const logger = deps.logger ?? redactingLogger(config.logger, allSecrets);

@@ -84,8 +84,8 @@ export function ConnectionForm({ status, onStatus }: ConnectionFormProps): React
 
   const validation = validateConnectionForm(values);
   const errors = submitted && !validation.ok ? validation.errors : {};
-  const dirty = isFormDirty(values, status);
-  const hint = describeEndpoint(values.endpoint);
+  const dirty = isFormDirty(values, status, 'chat');
+  const hint = describeEndpoint(values.endpoint, 'chat');
   const working = busy !== null;
   const connecting = busy === 'save' || busy === 'test';
 

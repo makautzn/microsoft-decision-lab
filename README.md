@@ -50,6 +50,8 @@ The server keeps the connection in memory. The browser stores none of it, and th
 
 `.env.example` explains these and the advanced settings. By default the lab calls only hosts that end in `.services.ai.azure.com`, `.cognitiveservices.azure.com` or `.openai.azure.com`; `ALLOWED_ENDPOINT_SUFFIXES` adds more.
 
+For a chat deployment such as `gpt-6-luna`, set `LLM_DEPLOYMENT` to the deployment name and `LLM_ENDPOINT` to the full `https://<resource>.services.ai.azure.com/openai/v1/responses` URL to use the Responses API. A resource root continues to use Chat Completions. Restart the server after changing `.env`; the Hybrid tab can override the chat connection for the current session.
+
 Calling the deployment needs the **Cognitive Services User** role, and creating one needs **Cognitive Services Contributor**. A resource that has local authentication switched off accepts Entra ID only, so there is no key to use. The Deploy tab walks through deployment, access and the first connection.
 
 ## Live and Recorded mode
